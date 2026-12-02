@@ -25,8 +25,8 @@ the adapter's `schema` option **and** sets `search_path` through libpq `options`
 first covers model queries, the second `$queryRaw`. svc-identity's local `.env.example` has no
 `?schema=` (everything in `public`), so its 44 integration tests could not catch this.
 
-**Decision**: Fix it in svc-identity before the first rollout, on a new Linear sub-issue of
-IPX-9499 (to be filed), through `ipx-discuss` → `ipx-fix` (Constitution II and III). The fix ports
+**Decision** (proposed input to IPX-12004's `ipx-discuss`, which may change it; Principle II): Fix it in svc-identity before the first rollout, on a new Linear sub-issue of
+IPX-9499 ([IPX-12004](https://linear.app/ipxos-ai/issue/IPX-12004)), through `ipx-discuss` → `ipx-fix` (Constitution II and III). The fix ports
 svc-crm-factory's `buildPgConfig` and `createPrismaPgAdapter` pattern, accepting only a schema
 identifier that matches `[A-Za-z_][A-Za-z0-9_]{0,62}`. Behaviour without `?schema=` (the local
 profile) is unchanged. Test-first:

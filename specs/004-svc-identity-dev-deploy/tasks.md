@@ -7,8 +7,7 @@
 [contracts/prerequisites.md](contracts/prerequisites.md), [quickstart.md](quickstart.md)
 
 **Linear** (Principle VII): every task belongs to [IPX-9499](https://linear.app/ipxos-ai/issue/IPX-9499)
-unless it names another ticket. **IPX-FIX** means the svc-identity sub-issue filed in T002. Replace
-the placeholder with its real ID once it is filed.
+unless it names another ticket. [IPX-12004](https://linear.app/ipxos-ai/issue/IPX-12004) is the svc-identity fix sub-issue filed in T002.
 
 **Tests**: required only for the svc-identity fix (Phase 2), which goes through `ipx-fix`
 test-first (Principles III and IX). The deployment stages are verified by the
@@ -49,19 +48,19 @@ serves.
 
 **Purpose**: Linear housekeeping and workspaces.
 
-- [ ] T001 HELD Assign IPX-9499 and IPX-10627 to the developer in Linear. Move IPX-10627 from Backlog
+- [x] T001 HELD Assign IPX-9499 and IPX-10627 to the developer in Linear. Move IPX-10627 from Backlog
   to Todo, and leave IPX-9499 In Progress (Principle VII)
-- [ ] T002 HELD File a Linear sub-issue of IPX-9499 in project "TRU.IAM · Identity and Access",
+- [x] T002 HELD File a Linear sub-issue of IPX-9499 in project "TRU.IAM · Identity and Access",
   assigned to the developer. Title: "svc-identity: honour the schema in DATABASE_URL at runtime, and
   report SENTRY_ENVIRONMENT". The description quotes research.md R1 and R2, and the acceptance is:
   (1) with `?schema=identity`, model and raw queries hit `identity.*`; (2) without a schema,
   behaviour is unchanged; (3) Sentry environment = `SENTRY_ENVIRONMENT ?? ENVIRONMENT`. Add the
-  relation "blocks IPX-9499". This sub-issue is **IPX-FIX**
-- [ ] T003 HELD Post the `[Speckit] specify + plan — 2026-12-02` comment on IPX-9499. It names the
+  relation "blocks IPX-9499". This sub-issue is **IPX-12004**
+- [x] T003 HELD Post the `[Speckit] specify + plan — 2026-12-02` comment on IPX-9499. It names the
   branch `004-svc-identity-dev-deploy`, the spec folder, the takeover from Graeme, the blockers in
   scope, the R1 defect and the delivery order from plan.md. Post a short pointer comment on
-  IPX-10627 that links `contracts/prerequisites.md`. Update the IPX-9499 description: add IPX-FIX to
-  "Blocked by", and change Done-when 1 to "from a GHCR tag that includes IPX-FIX"
+  IPX-10627 that links `contracts/prerequisites.md`. Update the IPX-9499 description: add IPX-12004 to
+  "Blocked by", and change Done-when 1 to "from a GHCR tag that includes IPX-12004"
 - [ ] T004 [P] Create the ipx-cd worktree:
   `git -C repos/ipx-cd worktree add ../ipx-cd-9499 origin/main` (detached; each change branches
   from there). Confirm that `/repos/` is gitignored in ipx-specs
@@ -76,15 +75,21 @@ serves.
 
 ---
 
-## Phase 2: Foundational — the svc-identity runtime schema fix (IPX-FIX)
+## Phase 2: Foundational — the svc-identity runtime schema fix (IPX-12004)
 
 **Purpose**: research R1 and R2. **This blocks change 1**, because the image pinned in change 1 must
 include it.
 
-Run every `ipx-*` turn from `repos/svc-identity-9499`. Register the governance pointer for IPX-FIX
+**Principle II**: research R1/R2 and the contents of T009–T013 are *proposed input* to IPX-12004's
+`ipx-discuss` (T007), not decisions. If discuss, grill-requirement or the accepted implementation plan
+decide otherwise, they win: update T009–T013 to match before the RED commit.
+
+Every task in this phase belongs to IPX-12004 (Principle VII).
+
+Run every `ipx-*` turn from `repos/svc-identity-9499`. Register the governance pointer for IPX-12004
 there first.
 
-- [ ] T007 Run `ipx-discuss` for IPX-FIX (Principle II). The input is research.md R1 and R2 and
+- [ ] T007 (IPX-12004) Run `ipx-discuss` for IPX-12004 (Principle II). The input is research.md R1 and R2 and
   svc-crm-factory's `src/db/prismaPgAdapter.ts`. Record the decisions:
   - an allow-list identifier regex `^[A-Za-z_][A-Za-z0-9_]{0,62}$`, with any other schema value
     rejected at config parse (a `ConfigError` naming `DATABASE_URL`, never its value);
@@ -92,37 +97,47 @@ there first.
   - there are no pool-tuning changes.
 
   Then run `ipx-grill-requirement`, `ipx-readiness` and `ipx-implementation-plan` as the lane
-  requires
-- [ ] T008 `ipx-branch` for IPX-FIX in `svc-identity/` (it opens the draft PR)
-- [ ] T009 [P] RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/db/prisma.test.ts`. Assert
-  that `buildPgConfig('postgresql://u:p@h:5432/d?schema=identity')` returns
+  requires. Before T008, reconcile T009–T013 with the discuss and implementation-plan output, and
+  edit them here if anything changed
+- [ ] T008 (IPX-12004) `ipx-branch` for IPX-12004 in `svc-identity/` (it opens the draft PR)
+- [ ] T009 [P] (IPX-12004) RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/prisma.test.ts` (flat
+  layout, like the existing `tests/unit/*.test.ts`). Assert that
+  `buildPgConfig('postgresql://u:p@h:5432/d?schema=identity')` returns
   `options: '-c search_path="identity",public'` and `schema: 'identity'`, and that the adapter is
   constructed with `{ schema: 'identity' }`. Assert that a URL without `schema` yields no `options`
-  and no schema. Assert that `?schema=bad-name` or a duplicated `schema` is rejected
-- [ ] T010 [P] RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/config.test.ts` and
-  `svc-identity/tests/unit/instrument.test.ts`. Assert that `SENTRY_ENVIRONMENT` is optional (an
-  empty value counts as unset), and that Sentry's `environment` is `SENTRY_ENVIRONMENT` when set and
-  `ENVIRONMENT` otherwise
-- [ ] T011 RED via `ipx-fix`: integration test
+  and no schema. `buildPgConfig` does **not** validate: it receives a URL that config has already
+  accepted (see T010)
+- [ ] T010 [P] (IPX-12004) RED via `ipx-fix`: extend `svc-identity/tests/unit/config.test.ts`. Config is the
+  single validator of the schema (Principle IX). Assert that:
+  - `?schema=identity` is accepted;
+  - a schema not matching `^[A-Za-z_][A-Za-z0-9_]{0,62}$` (for example `bad-name`), or a duplicated
+    `schema`, raises a `ConfigError` naming `DATABASE_URL`, and the message never contains the URL;
+  - `SENTRY_ENVIRONMENT` is optional (an empty value counts as unset);
+  - the resolved Sentry environment (a pure `Config` field, for example `sentryEnvironment`) is
+    `SENTRY_ENVIRONMENT` when set and `ENVIRONMENT` otherwise.
+
+  There is no `instrument.test.ts`: `instrument.ts` only reads `config.sentryEnvironment`
+- [ ] T011 (IPX-12004) RED via `ipx-fix`: integration test
   `svc-identity/tests/integration/schema-qualified.test.ts` against the Compose Postgres. It creates
   schema `identity_it`, runs `prisma migrate deploy` with `?schema=identity_it`, then runs the
   resolve-or-create flow (first call 201, second 200, same `userId`) through the app with that URL.
   Assert the rows are in `identity_it.platform_user` and that `public.platform_user` does not exist.
-  It drops the schema afterwards. Name the test `AC-1:` per IPX-FIX's acceptance
-- [ ] T012 GREEN via `ipx-fix`: implement `buildPgConfig`, `extractSchema` and
+  It drops the schema afterwards. Name the test `AC-1:` per IPX-12004's acceptance
+- [ ] T012 (IPX-12004) GREEN via `ipx-fix`: implement `buildPgConfig`, `extractSchema` and
   `createPrismaClient` in `svc-identity/src/db/prisma.ts`, keeping `connectionTimeoutMillis: 3000`.
-  Validate the schema in `svc-identity/src/config/index.ts` (the only reader of `process.env`). Add
-  `SENTRY_ENVIRONMENT` to the zod schema and the `Config` type, and use it in
-  `svc-identity/src/instrument.ts`. T009–T011 must pass, and so must `npm test`,
+  Validate the schema in `svc-identity/src/config/index.ts` (the only reader of `process.env`, and
+  the only validator). Add `SENTRY_ENVIRONMENT` to the zod schema and a resolved
+  `sentryEnvironment` to the `Config` type, and have `svc-identity/src/instrument.ts` pass
+  `environment: config.sentryEnvironment`. T009–T011 must pass, and so must `npm test`,
   `npm run test:integration`, `lint`, `typecheck`, `knip` and coverage of at least 70%
-- [ ] T013 [P] Via `ipx-fix`: document `SENTRY_ENVIRONMENT` and the `?schema=` behaviour in
+- [ ] T013 [P] (IPX-12004) Via `ipx-fix`: document `SENTRY_ENVIRONMENT` and the `?schema=` behaviour in
   `svc-identity/.env.example` (commented, local value unchanged), `svc-identity/README.md` and
   `svc-identity/docs/observability/ipx-9499-observability.md` (the Sentry `environment` row)
-- [ ] T014 Run `ipx-pre-audit`, `ipx-audit`, `ipx-verify-qa` (quickstart §1 locally) and
-  `ipx-verify-gov` for IPX-FIX, then `ipx-pr` (promote the PR to ready)
-- [ ] T015 HELD `ipx-merge` IPX-FIX after the developer approves. The merge publishes the image and
+- [ ] T014 (IPX-12004) Run `ipx-pre-audit`, `ipx-audit`, `ipx-verify-qa` (quickstart §1 locally) and
+  `ipx-verify-gov` for IPX-12004, then `ipx-pr` (promote the PR to ready)
+- [ ] T015 HELD (IPX-12004) `ipx-merge` IPX-12004 after the developer approves. The merge publishes the image and
   deploys nothing
-- [ ] T016 Record the published tag: after the merge,
+- [ ] T016 (IPX-12004) Record the published tag: after the merge,
   `gh api orgs/ipxos-ai/packages/container/svc-identity/versions --jq '.[0].metadata.container.tags'`
   must include the merge commit's short SHA. Write it into plan.md "Summary" as `<tag>` =
   `<short-sha>`
@@ -143,7 +158,10 @@ This phase can run alongside Phase 2.
 
 - [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipxos-dev` tenant, as
   written in `specs/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
-  Tick them there, not here
+  Tick them there, not here. Then run spec 001's verification checklist
+  (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipxos-dev` only, and record the result on
+  IPX-9497 (FR-020). Every item must pass before T022. Spec 001's own T015 (an independent run
+  against both tenants) is still owed on IPX-9497 and is not done here
 - [ ] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
   database name (for example `svc-crm-factory-secrets`) with
   `kubectl -n dev-ipxosai get secret svc-crm-factory-secrets -o jsonpath='{.data.DATABASE_URL}' | base64 -d | sed -E 's#//[^@]*@#//***@#'`.
@@ -180,7 +198,9 @@ This phase can run alongside Phase 2.
 - [ ] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
 - [ ] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
-  step names who did it and when. Then close IPX-10627 in Linear (HELD, Principle VII)
+  step names who did it and when. Then post the evidence comment on IPX-10627 (HELD), with the
+  checks from T020, T023 and T024 and no credentials. Do **not** move IPX-10627 to Done: Principle
+  VII leaves Done to the governance turns or the developer, who moves it by hand
 
 **Checkpoint**: change 1 can merge without risk to shared dev.
 
@@ -224,14 +244,15 @@ This phase can run alongside Phase 2.
   `cluster.local/ns/{{ $ns }}/sa/web-ipx-ops`, no gateway principal. Add a comment citing ADR-0002
   decision 4 and IPX-10628
 - [ ] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
-  - §4: image `<tag>`, which includes IPX-FIX;
+  - §4: image `<tag>`, which includes IPX-12004;
   - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
   - §8.1 and §8.2: the values env and the Infisical `/svc-identity` keys.
 
   Set "Last LLD review" to 2026-12-02 and name the developer as owner in §1
 - [ ] T031 [US5] Render and diff both chains (quickstart §3). Workload: exactly
   `+InfisicalSecret/infisical-svc-identity` and `+AuthorizationPolicy/svc-identity-ingress`, with no
-  Deployment. Ops: no change. Confirm that `<tag>` exists in GHCR. Any other difference blocks the PR
+  Deployment. Ops: no change. Confirm that `<tag>` exists in GHCR. Confirm that no `VirtualService`, `Gateway`
+  or `HTTPRoute` for svc-identity is rendered (FR-002). Any other difference blocks the PR
 - [ ] T032 [US5] Local refusal checks (FR-005, FR-007, SC-007), following quickstart §2:
   - run the `<tag>` image twice, once without `DATABASE_URL` and once without `IDENTITY_ISSUER`.
     Expect a non-zero exit, the key named and no value printed;
@@ -312,11 +333,17 @@ This phase can run alongside Phase 2.
 - [ ] T042 [US2] Render and diff the workload chain. The only additions are `Deployment`, `Service`
   and `ServiceAccount` `svc-identity` (plus any PodDisruptionBudget or ServiceMonitor the chart
   defaults emit for it, which must be named `svc-identity`). Confirm that readiness is `/ready` and
-  liveness `/health` in the rendered Deployment (Done-when 7). Open the change 3 PR, titled
+  liveness `/health` in the rendered Deployment (Done-when 7), and that no `VirtualService`,
+  `Gateway` or `HTTPRoute` for svc-identity is rendered (FR-002). Open the change 3 PR, titled
   "feat(dev): enable svc-identity (IPX-9499)"
 - [ ] T043 [US2] HELD LIVE Merge change 3 after the developer approves. Then quickstart §6: the pod
   is `1/1` Ready, Argo `dev-ipxosai` is Synced/Healthy, `/ready` returns 200 from the `web-ipx-ops`
-  pod, and no other app changed health (SC-006)
+  pod, and no other app changed health (SC-006). FR-013: in the Sentry project `svc-identity`, check
+  that the service's events arrive with `environment = ipx-dev` and `release = <tag>`. If no event has
+  arrived naturally, send one test event from the pod
+  (`node -e "import('@sentry/node').then(S=>{S.init({dsn:process.env.SENTRY_DSN,environment:'ipx-dev'});S.captureMessage('svc-identity dev deploy check');return S.flush(5000)})"`),
+  and record the event ID on IPX-9499. This proves the DSN and network path. The environment tag
+  that the service itself sets is proven by IPX-12004's unit test
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipxos-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
@@ -397,7 +424,7 @@ Phase 1 (T001–T006)
 
 ## Parallel examples
 
-- **Phase 2 and Phase 3 together**: one person runs the IPX-FIX `ipx-fix` cycle (T009–T014), while
+- **Phase 2 and Phase 3 together**: one person runs the IPX-12004 `ipx-fix` cycle (T009–T014), while
   the Auth0 tenant (T017) and the Sentry project (T024) are delegated, and the Postgres work
   (T019–T020) goes to whoever has admin access.
 - **Phase 2 RED**: T009 and T010 are separate test files, so they can be written in parallel.

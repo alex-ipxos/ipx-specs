@@ -1,8 +1,8 @@
 # Implementation Plan: Run the identity service in the dev environment
 
 **Branch**: `004-svc-identity-dev-deploy` (spec, in `ipx-specs`). Delivery branches:
-`feat/ipx-9499-svc-identity-dev` in `ipxos-ai/ipx-cd` (one branch per change, see below), and a fix
-branch in `ipxos-ai/svc-identity` for the new sub-issue | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md)
+`feat/ipx-9499-svc-identity-{declare,migrate-arm,migrate-disarm,enable}` in `ipxos-ai/ipx-cd` (one per
+change), and the `ipx-branch` branch for IPX-12004 in `ipxos-ai/svc-identity` | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/004-svc-identity-dev-deploy/spec.md`. Linear IPX-9499,
 with IPX-10627 and the dev half of IPX-9497 (owned by the developer since 2026-12-02). Canon
@@ -48,6 +48,15 @@ Sentry report the `ipx-dev` environment (R2). Delivery, in order:
 - Refusal paths: local `docker run` (R10).
 - Live: [quickstart.md](quickstart.md) steps 4–7.
 
+**Local profile for the svc-identity fix** (Principle VIII, workflow step 6), unchanged by this
+feature:
+- **Compose** (`docker-compose.db.yml`): `postgres:16-alpine` on host port 5446, and `local-idp`
+  (the issuer `http://localhost:9024/`) on 9024.
+- **Service**: runs on the host with `npm run dev`, on port 4024.
+- **Local stubs**: `local-idp`, for both JWKS and `/userinfo`.
+- **New**: quickstart §1 runs the same stack with `?schema=identity` to prove the fix locally. The
+  default `.env.example` URL stays schema-less.
+
 **Target Platform**: Kubernetes namespace `dev-ipxosai` (GKE since 2026-12-01), Istio mesh.
 
 **Project Type**: deployment configuration, plus a small fix to a service.
@@ -73,12 +82,12 @@ svc-identity PR, plus 4 live prerequisite steps.
 | Principle | Pre-research | Post-design |
 |---|---|---|
 | I. Canon is the source | ✅ TRU.IAM.R66, R68 (network half), from the ticket and ADR-0002. Nothing invented. | ✅ The fix (R1) adds no requirement. It makes R66 work as already specified. |
-| II. Discuss before building | ✅ IPX-9499 was discussed by its previous owner on 2026-11-12 (ADR-0002, LLD review). | ⚠️→✅ The new svc-identity sub-issue needs its own `ipx-discuss` before `ipx-fix`. This is planned as task-phase work, not skipped. |
+| II. Discuss before building | ✅ IPX-9499 was discussed by its previous owner on 2026-11-12 (ADR-0002, LLD review). IPX-10627 was defined in that same discuss. | ✅ IPX-12004 gets its own `ipx-discuss` (T007) before any code. Research R1/R2 and T009–T013 are proposed input to it, not decisions, and T007 reconciles them with its outcome. |
 | III. Code only through ipx-fix | ✅ ipx-cd values and docs are deployment configuration, not application code. | ✅ The R1/R2 svc-identity change goes through `ipx-fix` (RED/GREEN). |
 | IV. Tokens verified in service | ✅ Unchanged. No auth-off flag, and the issuer and audience come from Infisical. | ✅ The fix does not touch token verification. |
 | V. Subject from the token | ✅ Unchanged (the service ignores the body). | ✅ |
 | VI. No roles yet | ✅ No roles or scopes. The AUDIT policy is network-only. | ✅ |
-| VII. Progress in Linear | ⚠️ The comments from the specify step are not posted yet (the permission check blocked them). | ⚠️ Pending developer approval: comments on IPX-9499 and IPX-10627, assigning IPX-9499 and IPX-10627, filing the fix sub-issue. Tasks name their tickets. |
+| VII. Progress in Linear | ✅ The specify, plan and tasks comments were posted on 2026-12-02 (T001–T003). | ✅ IPX-9499 and IPX-10627 are assigned. IPX-12004 is filed and blocks IPX-9499. Tasks name their tickets, and Spec Kit makes no Done transition (T025). |
 | VIII. Runs locally | ✅ Unchanged for the service. | ✅ The fix keeps the no-schema local profile identical, and quickstart step 1 also proves the `?schema=` path locally. |
 | IX. Strict, layered, tested | n/a (configuration) | ✅ The fix stays in `src/db/` and `src/config/`, test-first, and keeps the coverage floor. |
 | Workflow 8: branches only, no deploy without approval | ✅ | ✅ See Delivery constraints. |
@@ -137,7 +146,8 @@ ipxos-ai/svc-identity              (fix sub-issue, via ipx-fix)
 ├── src/db/prisma.ts               # adapter receives {schema}; search_path options
 ├── src/config/index.ts            # optional SENTRY_ENVIRONMENT
 ├── src/instrument.ts              # environment = SENTRY_ENVIRONMENT ?? ENVIRONMENT
-├── tests/unit/…                   # adapter config, Sentry environment
+├── tests/unit/prisma.test.ts      # adapter config (schema option, search_path)
+├── tests/unit/config.test.ts      # schema validation, Sentry environment (extended)
 └── tests/integration/…            # resolve-or-create on ?schema=identity
 
 ipxos-ai/ipx-cd
@@ -152,7 +162,7 @@ ipxos-ai/ipx-cd
 arm-then-disarm loop. Each can be reviewed and reverted on its own. The svc-identity fix is a
 separate PR on its own ticket, because it is application code (Constitution III).
 
-## Linear actions (pending the developer's approval)
+## Linear actions (done 2026-12-02, approved by the developer: T001–T003)
 
 1. Assign IPX-9499 and IPX-10627 to the developer.
 2. File a sub-issue of IPX-9499: "svc-identity: honour the schema in DATABASE_URL at runtime, and
