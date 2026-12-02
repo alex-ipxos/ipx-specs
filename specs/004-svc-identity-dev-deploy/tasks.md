@@ -61,14 +61,14 @@ serves.
   scope, the R1 defect and the delivery order from plan.md. Post a short pointer comment on
   IPX-10627 that links `contracts/prerequisites.md`. Update the IPX-9499 description: add IPX-12004 to
   "Blocked by", and change Done-when 1 to "from a GHCR tag that includes IPX-12004"
-- [ ] T004 [P] Create the ipx-cd worktree:
+- [x] T004 [P] Create the ipx-cd worktree:
   `git -C repos/ipx-cd worktree add ../ipx-cd-9499 origin/main` (detached; each change branches
   from there). Confirm that `/repos/` is gitignored in ipx-specs
-- [ ] T005 [P] Create the svc-identity worktree:
+- [x] T005 [P] Create the svc-identity worktree:
   `git -C repos/svc-identity-t066 worktree add ../svc-identity-9499 origin/main`, then `npm ci`.
   Confirm the local sequence passes (`cp .env.example .env`, `npm run db:up`, `npm run db:migrate`,
   `npm run dev`, and `GET /health` returns 200)
-- [ ] T006 [P] Create a baseline render worktree for the diffs:
+- [x] T006 [P] Create a baseline render worktree for the diffs:
   `git -C repos/ipx-cd worktree add /tmp/cd-main origin/main`. Render both chains there once
   (quickstart §3) and keep `/tmp/old-WL.yaml` and `/tmp/old-OPS.yaml`. Refresh it whenever
   `origin/main` moves before a PR
@@ -89,7 +89,7 @@ Every task in this phase belongs to IPX-12004 (Principle VII).
 Run every `ipx-*` turn from `repos/svc-identity-9499`. Register the governance pointer for IPX-12004
 there first.
 
-- [ ] T007 (IPX-12004) Run `ipx-discuss` for IPX-12004 (Principle II). The input is research.md R1 and R2 and
+- [x] T007 (IPX-12004) Run `ipx-discuss` for IPX-12004 (Principle II). The input is research.md R1 and R2 and
   svc-crm-factory's `src/db/prismaPgAdapter.ts`. Record the decisions:
   - an allow-list identifier regex `^[A-Za-z_][A-Za-z0-9_]{0,62}$`, with any other schema value
     rejected at config parse (a `ConfigError` naming `DATABASE_URL`, never its value);
@@ -99,7 +99,7 @@ there first.
   Then run `ipx-grill-requirement`, `ipx-readiness` and `ipx-implementation-plan` as the lane
   requires. Before T008, reconcile T009–T013 with the discuss and implementation-plan output, and
   edit them here if anything changed
-- [ ] T008 (IPX-12004) `ipx-branch` for IPX-12004 in `svc-identity/` (it opens the draft PR)
+- [x] T008 (IPX-12004) `ipx-branch` for IPX-12004 in `svc-identity/` (it opens the draft PR). Done: branch `feat/ipx-12004-honour-db-schema`, draft PR ipxos-ai/svc-identity#5
 - [ ] T009 [P] (IPX-12004) RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/prisma.test.ts` (flat
   layout, like the existing `tests/unit/*.test.ts`). Assert that
   `buildPgConfig('postgresql://u:p@h:5432/d?schema=identity')` returns
@@ -227,7 +227,7 @@ This phase can run alongside Phase 2.
   - liveness `/health` (30/15/5/5) and readiness `/ready` (15/10/5/5).
 
   No `IDENTITY_*`, `DATABASE_URL` or `JWT_*` keys
-- [ ] T028 [US3] In `ipx-cd/dev-ipxosai-services/values-dev-ops-jobs.yaml`, add `job-migrate-identity`
+- [x] T028 [US3] In `ipx-cd/dev-ipxosai-services/values-dev-ops-jobs.yaml`, add `job-migrate-identity`
   directly after `job-migrate-crm-factory`, copied from it, with these changes:
   - `enabled: false` and `runId: "20261202-000"` (placeholder; the run overlay sets the real one);
   - `imageRef: svc-identity` and `envFrom` of `svc-identity-secrets`;
@@ -238,15 +238,23 @@ This phase can run alongside Phase 2.
   Keep `backoffLimit: 1`, `activeDeadlineSeconds: 600`, `shutdownIstioProxyOnExit: true`, the
   `holdApplicationUntilProxyStarts` annotation, `command: ["sh", "-c"]` with one script argument,
   and requests `100m`/`256Mi`, limits `1`/`512Mi`
-- [ ] T029 [P] [US4] In `ipx-cd/dev-ipxosai-services/templates/authorizationpolicy.yaml`, before the
+- [x] T029 [P] [US4] In `ipx-cd/dev-ipxosai-services/templates/authorizationpolicy.yaml`, before the
   `rabbitmq` block, add the `svc-identity-ingress` policy from contracts/ipx-cd-values.md:
   `action: AUDIT`, selector `app: svc-identity`, one principal
   `cluster.local/ns/{{ $ns }}/sa/web-ipx-ops`, no gateway principal. Add a comment citing ADR-0002
   decision 4 and IPX-10628
+  - T028 and T029 are committed as `5f2938ee` on local ipx-cd branch `feat/ipx-9499-svc-identity-declare`
+    (not pushed). The render against origin/main `252e641f` adds only
+    `AuthorizationPolicy/svc-identity-ingress` to the workload chain, and the ops chain is unchanged. The
+    PR opens with T026/T027 once the image tag and the DSN exist
 - [ ] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
   - §4: image `<tag>`, which includes IPX-12004;
   - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
-  - §8.1 and §8.2: the values env and the Infisical `/svc-identity` keys.
+  - §8.1 and §8.2: the values env and the Infisical `/svc-identity` keys, plus a `SENTRY_ENVIRONMENT`
+    row (optional; Sentry environment = `SENTRY_ENVIRONMENT ?? ENVIRONMENT`) and the rule that
+    `DATABASE_URL`'s `schema` must match `^[A-Za-z_][A-Za-z0-9_]{0,62}$` and is honoured at runtime
+    (IPX-12004). This edit was deferred here from IPX-12004's design validation, so that task opens
+    no separate ipx-cd doc PR
 
   Set "Last LLD review" to 2026-12-02 and name the developer as owner in §1
 - [ ] T031 [US5] Render and diff both chains (quickstart §3). Workload: exactly
@@ -282,8 +290,8 @@ This phase can run alongside Phase 2.
 
 - [ ] T035 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-arm` from `origin/main`,
   add to `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`:
-  `job-migrate-identity: {enabled: true, runId: "<YYYYMMDD>-9499"}`, with a comment naming the
-  migration and "Disarm after the run". Leave every other entry unchanged. Render the ops chain: it
+  `job-migrate-identity: {enabled: true, runId: "<YYYYMMDD>-9499"}`, with no history comment
+  (ipx-cd `CLAUDE.md`: comments stay durable; the run record goes on IPX-9499 and in the PR). Leave every other entry unchanged. Render the ops chain: it
   shows exactly one `+Job/job-migrate-identity-<runId>`, and no other Job is enabled. The values
   must not set `services.svc-identity.enabled: true`
 - [ ] T036 [US3] Open the change 2a PR, titled "chore(dev-ops): run job-migrate-identity <runId>
@@ -299,8 +307,8 @@ This phase can run alongside Phase 2.
   If it fails or the result is unclear: stop, follow runbook R1, and re-arm only with a new runId
 - [ ] T038 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-disarm`, set
   `job-migrate-identity.enabled: false` in `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`,
-  keeping the runId, and add the result comment: "Ran as <runId>: dev-ipxosai-ops Healthy at <sha>.
-  Disarmed." Render the ops chain: the Job is gone. Open the PR
+  keeping the runId. Record the result (runId, exit 0, Argo Healthy at <sha>) on IPX-9499 and in the
+  PR body, not as a values comment (ipx-cd `CLAUDE.md`). Render the ops chain: the Job is gone. Open the PR
 - [ ] T039 [US3] HELD Merge change 2b after the developer approves. Confirm in Argo that no
   `job-migrate-identity-*` Job remains
 
@@ -316,9 +324,9 @@ This phase can run alongside Phase 2.
 `web-ipx-ops` pod.
 
 - [ ] T040 [US2] On a fresh branch `feat/ipx-9499-svc-identity-enable`, set
-  `services.svc-identity.enabled: true` in `ipx-cd/dev-ipxosai-services/values-dev.yaml`. Replace
-  the stanza comment with "ENABLED <date>: job-migrate-identity <runId> exit 0;
-  20261105090000_init_platform_user_identity_link applied (IPX-9499)". Re-check that `<tag>` is
+  `services.svc-identity.enabled: true` in `ipx-cd/dev-ipxosai-services/values-dev.yaml`. Keep the
+  stanza comment durable (what gates enabling, not when it happened, per ipx-cd `CLAUDE.md`); the
+  enable evidence goes in the PR body and on IPX-9499. Re-check that `<tag>` is
   unchanged and still in GHCR
 - [ ] T041 [P] [US2] Bring `ipx-cd/docs/services/svc-identity.md` to the deployed state:
   - §1: environments are dev (deployed);

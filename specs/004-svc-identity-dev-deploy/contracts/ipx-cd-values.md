@@ -18,7 +18,8 @@ R3), `<dsn>` is the Sentry DSN from IPX-10627, and `<runId>` is a fresh `YYYYMMD
 
 ```yaml
   svc-identity:
-    # IPX-9499. Disabled until job-migrate-identity has exited 0 (ADR-0002 decision 1).
+    # Enable only after job-migrate-identity has applied every migration in the pinned image
+    # (svc-identity ADR-0002 decision 1).
     enabled: false
     type: deployment
     replicas: 1
@@ -95,7 +96,6 @@ keys) are updated.
 
 ```yaml
   job-migrate-identity:
-    # IPX-9499: first migration (20261105090000_init_platform_user_identity_link). Disarm after the run.
     enabled: true
     runId: "<runId>"
 ```
@@ -104,13 +104,14 @@ keys) are updated.
 
 ## Change 2b: disarm
 
-Set `enabled: false` and keep the `runId`. Add one comment line recording the result (exit 0, Argo
-Healthy at `<sha>`), in the same style as the sibling entries.
+Set `enabled: false` and keep the `runId`. No values comment records the run (ipx-cd `CLAUDE.md`:
+comments stay durable); the result (exit 0, Argo Healthy at `<sha>`) goes in the PR body and on
+IPX-9499.
 
 ## Change 3: switch on
 
-`values-dev.yaml`: set `services.svc-identity.enabled: true`. The comment records the migration
-runId and its result. `docs/services/svc-identity.md` §1, §7.3, §10, §11 and §14 move to the
+`values-dev.yaml`: set `services.svc-identity.enabled: true`. The stanza comment stays durable
+(what gates enabling); the migration runId and result go in the PR body. `docs/services/svc-identity.md` §1, §7.3, §10, §11 and §14 move to the
 deployed state, §17 gets the rollback procedure, and Appendix B is updated.
 
 **The workload chain render must show** only `Deployment/svc-identity`, `Service/svc-identity` and
