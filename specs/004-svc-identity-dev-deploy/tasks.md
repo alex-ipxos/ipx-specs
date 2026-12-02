@@ -1,0 +1,428 @@
+# Tasks: Run the identity service in the dev environment
+
+**Input**: Design documents from `specs/004-svc-identity-dev-deploy/`
+
+**Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),
+[data-model.md](data-model.md), [contracts/ipx-cd-values.md](contracts/ipx-cd-values.md),
+[contracts/prerequisites.md](contracts/prerequisites.md), [quickstart.md](quickstart.md)
+
+**Linear** (Principle VII): every task belongs to [IPX-9499](https://linear.app/ipxos-ai/issue/IPX-9499)
+unless it names another ticket. **IPX-FIX** means the svc-identity sub-issue filed in T002. Replace
+the placeholder with its real ID once it is filed.
+
+**Tests**: required only for the svc-identity fix (Phase 2), which goes through `ipx-fix`
+test-first (Principles III and IX). The deployment stages are verified by the
+[quickstart.md](quickstart.md) checks named in each task.
+
+**Organization**: a deployment's stories depend on each other in a fixed order: prepare, migrate,
+enable, then observe. So the phases follow execution order rather than strict priority order.
+ipx-cd change 1 is one PR that holds tasks from US3, US4 and US5, each labelled with the story it
+serves.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files or systems, no dependency on an unfinished task)
+- **[Story]**: the user story from spec.md (US1–US5)
+- **HELD**: merges a PR or changes Linear. It does not start until the developer explicitly approves
+- **LIVE**: changes a shared dev platform (Auth0, Postgres, Infisical, Sentry, the cluster through
+  Argo). It needs the developer's approval first, and can be **delegated** to someone with access.
+  The delegate's name and the date go on the ticket, and the developer verifies the result (FR-021)
+
+## Rules for every task
+
+- Paths: `ipx-cd/…` means the worktree `ipx-specs/repos/ipx-cd-9499`, and `svc-identity/…` means
+  `ipx-specs/repos/svc-identity-9499`. Spec paths are relative to `ipx-specs`.
+- One ipx-cd branch per change, each cut from the **current** `origin/main`:
+  `feat/ipx-9499-svc-identity-declare`, `feat/ipx-9499-svc-identity-migrate-arm`,
+  `feat/ipx-9499-svc-identity-migrate-disarm`, `feat/ipx-9499-svc-identity-enable`.
+- Before every ipx-cd PR is marked ready: run the [quickstart.md](quickstart.md) §3 render and diff
+  of both chains against `origin/main`. Every changed resource must be named `svc-identity*`,
+  `infisical-svc-identity` or `job-migrate-identity*`. Paste the diff summary into the PR body.
+- Never write `DATABASE_URL`, `IDENTITY_ISSUER`, `IDENTITY_AUDIENCE`, a password or a token into any
+  repository, PR, Linear comment or log you paste.
+- After each phase, post a Linear comment starting `**[Speckit] implement — <phase> — <date>**`
+  (Principle VII). It is HELD until Linear posting is approved.
+
+---
+
+## Phase 1: Setup
+
+**Purpose**: Linear housekeeping and workspaces.
+
+- [ ] T001 HELD Assign IPX-9499 and IPX-10627 to the developer in Linear. Move IPX-10627 from Backlog
+  to Todo, and leave IPX-9499 In Progress (Principle VII)
+- [ ] T002 HELD File a Linear sub-issue of IPX-9499 in project "TRU.IAM · Identity and Access",
+  assigned to the developer. Title: "svc-identity: honour the schema in DATABASE_URL at runtime, and
+  report SENTRY_ENVIRONMENT". The description quotes research.md R1 and R2, and the acceptance is:
+  (1) with `?schema=identity`, model and raw queries hit `identity.*`; (2) without a schema,
+  behaviour is unchanged; (3) Sentry environment = `SENTRY_ENVIRONMENT ?? ENVIRONMENT`. Add the
+  relation "blocks IPX-9499". This sub-issue is **IPX-FIX**
+- [ ] T003 HELD Post the `[Speckit] specify + plan — 2026-12-02` comment on IPX-9499. It names the
+  branch `004-svc-identity-dev-deploy`, the spec folder, the takeover from Graeme, the blockers in
+  scope, the R1 defect and the delivery order from plan.md. Post a short pointer comment on
+  IPX-10627 that links `contracts/prerequisites.md`. Update the IPX-9499 description: add IPX-FIX to
+  "Blocked by", and change Done-when 1 to "from a GHCR tag that includes IPX-FIX"
+- [ ] T004 [P] Create the ipx-cd worktree:
+  `git -C repos/ipx-cd worktree add ../ipx-cd-9499 origin/main` (detached; each change branches
+  from there). Confirm that `/repos/` is gitignored in ipx-specs
+- [ ] T005 [P] Create the svc-identity worktree:
+  `git -C repos/svc-identity-t066 worktree add ../svc-identity-9499 origin/main`, then `npm ci`.
+  Confirm the local sequence passes (`cp .env.example .env`, `npm run db:up`, `npm run db:migrate`,
+  `npm run dev`, and `GET /health` returns 200)
+- [ ] T006 [P] Create a baseline render worktree for the diffs:
+  `git -C repos/ipx-cd worktree add /tmp/cd-main origin/main`. Render both chains there once
+  (quickstart §3) and keep `/tmp/old-WL.yaml` and `/tmp/old-OPS.yaml`. Refresh it whenever
+  `origin/main` moves before a PR
+
+---
+
+## Phase 2: Foundational — the svc-identity runtime schema fix (IPX-FIX)
+
+**Purpose**: research R1 and R2. **This blocks change 1**, because the image pinned in change 1 must
+include it.
+
+Run every `ipx-*` turn from `repos/svc-identity-9499`. Register the governance pointer for IPX-FIX
+there first.
+
+- [ ] T007 Run `ipx-discuss` for IPX-FIX (Principle II). The input is research.md R1 and R2 and
+  svc-crm-factory's `src/db/prismaPgAdapter.ts`. Record the decisions:
+  - an allow-list identifier regex `^[A-Za-z_][A-Za-z0-9_]{0,62}$`, with any other schema value
+    rejected at config parse (a `ConfigError` naming `DATABASE_URL`, never its value);
+  - `search_path` is set to `"<schema>",public`;
+  - there are no pool-tuning changes.
+
+  Then run `ipx-grill-requirement`, `ipx-readiness` and `ipx-implementation-plan` as the lane
+  requires
+- [ ] T008 `ipx-branch` for IPX-FIX in `svc-identity/` (it opens the draft PR)
+- [ ] T009 [P] RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/db/prisma.test.ts`. Assert
+  that `buildPgConfig('postgresql://u:p@h:5432/d?schema=identity')` returns
+  `options: '-c search_path="identity",public'` and `schema: 'identity'`, and that the adapter is
+  constructed with `{ schema: 'identity' }`. Assert that a URL without `schema` yields no `options`
+  and no schema. Assert that `?schema=bad-name` or a duplicated `schema` is rejected
+- [ ] T010 [P] RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/config.test.ts` and
+  `svc-identity/tests/unit/instrument.test.ts`. Assert that `SENTRY_ENVIRONMENT` is optional (an
+  empty value counts as unset), and that Sentry's `environment` is `SENTRY_ENVIRONMENT` when set and
+  `ENVIRONMENT` otherwise
+- [ ] T011 RED via `ipx-fix`: integration test
+  `svc-identity/tests/integration/schema-qualified.test.ts` against the Compose Postgres. It creates
+  schema `identity_it`, runs `prisma migrate deploy` with `?schema=identity_it`, then runs the
+  resolve-or-create flow (first call 201, second 200, same `userId`) through the app with that URL.
+  Assert the rows are in `identity_it.platform_user` and that `public.platform_user` does not exist.
+  It drops the schema afterwards. Name the test `AC-1:` per IPX-FIX's acceptance
+- [ ] T012 GREEN via `ipx-fix`: implement `buildPgConfig`, `extractSchema` and
+  `createPrismaClient` in `svc-identity/src/db/prisma.ts`, keeping `connectionTimeoutMillis: 3000`.
+  Validate the schema in `svc-identity/src/config/index.ts` (the only reader of `process.env`). Add
+  `SENTRY_ENVIRONMENT` to the zod schema and the `Config` type, and use it in
+  `svc-identity/src/instrument.ts`. T009–T011 must pass, and so must `npm test`,
+  `npm run test:integration`, `lint`, `typecheck`, `knip` and coverage of at least 70%
+- [ ] T013 [P] Via `ipx-fix`: document `SENTRY_ENVIRONMENT` and the `?schema=` behaviour in
+  `svc-identity/.env.example` (commented, local value unchanged), `svc-identity/README.md` and
+  `svc-identity/docs/observability/ipx-9499-observability.md` (the Sentry `environment` row)
+- [ ] T014 Run `ipx-pre-audit`, `ipx-audit`, `ipx-verify-qa` (quickstart §1 locally) and
+  `ipx-verify-gov` for IPX-FIX, then `ipx-pr` (promote the PR to ready)
+- [ ] T015 HELD `ipx-merge` IPX-FIX after the developer approves. The merge publishes the image and
+  deploys nothing
+- [ ] T016 Record the published tag: after the merge,
+  `gh api orgs/ipxos-ai/packages/container/svc-identity/versions --jq '.[0].metadata.container.tags'`
+  must include the merge commit's short SHA. Write it into plan.md "Summary" as `<tag>` =
+  `<short-sha>`
+
+**Checkpoint**: an image exists that serves correctly with `?schema=identity`.
+
+---
+
+## Phase 3: User Story 1 — The shared dev platforms are ready (Priority: P1)
+
+**Goal**: P1–P4 in [contracts/prerequisites.md](contracts/prerequisites.md) are done and verified
+(FR-017–FR-021, SC-008).
+
+**Independent test**: every "Check" block in prerequisites.md P1–P4 passes and is recorded on its
+ticket.
+
+This phase can run alongside Phase 2.
+
+- [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipxos-dev` tenant, as
+  written in `specs/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
+  Tick them there, not here
+- [ ] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
+  database name (for example `svc-crm-factory-secrets`) with
+  `kubectl -n dev-ipxosai get secret svc-crm-factory-secrets -o jsonpath='{.data.DATABASE_URL}' | base64 -d | sed -E 's#//[^@]*@#//***@#'`.
+  This masks the credentials; never print them. Note the host, database and `sslmode` for T019
+  and T021
+- [ ] T019 [US1] LIVE (IPX-10627) As a Postgres admin on `devcore-ipxosai-postgresql`, in the
+  database from T018, run the prerequisites.md P2 SQL: schema `identity`, role `svc_identity_app`
+  with a generated password of at least 32 characters (kept only for T021), and the grants. Compare
+  with an existing factory role's grants (`\dp`, `\dn+`) and match them. Record any difference on
+  IPX-10627
+- [ ] T020 [US1] Verify P2 as `svc_identity_app`:
+  - `SELECT 1` succeeds;
+  - creating and dropping a probe table in `identity` succeeds;
+  - every other schema listed by `\dn` refuses access;
+  - creating a table in `public` fails.
+
+  Record the result (no credentials) on IPX-10627
+- [ ] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
+  project, environment `dev`, with `DATABASE_URL` in the form
+  `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
+  have exactly one `schema=identity`. Confirm that the universal-auth identity used by the
+  dev-ipxosai `InfisicalSecret`s can read the folder (same scope as `/svc-crm-factory`)
+- [ ] T022 [US1] LIVE (IPX-9497 T014, dev part) Add `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` to
+  Infisical `/svc-identity` (dev):
+  - `IDENTITY_ISSUER` is the `issuer` from the ipxos-dev tenant's
+    `/.well-known/openid-configuration`, byte-exact, ending in `/`;
+  - `IDENTITY_AUDIENCE` is `svc-identity`.
+
+  Depends on T017 and T021
+- [ ] T023 [US1] Verify P3. The folder lists exactly `DATABASE_URL`, `IDENTITY_ISSUER` and
+  `IDENTITY_AUDIENCE`. The stored issuer equals the published issuer (compare with `cmp`, never
+  print the URL with its password). The `DATABASE_URL` query has exactly one `schema`, equal to
+  `identity`. Record on IPX-10627 and IPX-9497
+- [ ] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
+  the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
+- [ ] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
+  step names who did it and when. Then close IPX-10627 in Linear (HELD, Principle VII)
+
+**Checkpoint**: change 1 can merge without risk to shared dev.
+
+---
+
+## Phase 4: ipx-cd change 1 — declared, disabled (US3, US4, US5)
+
+**Goal**: one PR on `feat/ipx-9499-svc-identity-declare` that renders exactly
+[contracts/ipx-cd-values.md](contracts/ipx-cd-values.md) "Change 1". Depends on T016 (tag) and T024
+(DSN). It merges only after T025.
+
+- [ ] T026 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `infisicalSecrets`, add
+  `infisical-svc-identity` with `secretsPath: /svc-identity`, `envSlug: dev` and
+  `k8sSecretName: svc-identity-secrets`, placed after `infisical-svc-crm-factory`
+- [ ] T027 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `services`, add
+  `svc-identity` exactly as in contracts/ipx-cd-values.md:
+  - `enabled: false`, with a comment citing IPX-9499 and ADR-0002 decision 1;
+  - `image.repository: svc-identity` and `image.tag: "<tag from T016>"`;
+  - port 4024 ClusterIP and `virtualService.enabled: false`;
+  - env `ENVIRONMENT: development`, `PORT: "4024"`, `LOG_LEVEL: info`,
+    `SENTRY_DSN: "<DSN from T024>"` and `SENTRY_ENVIRONMENT: ipx-dev`;
+  - `envFrom` of `svc-identity-secrets`;
+  - requests `100m`/`256Mi` and limits `1`/`512Mi`;
+  - liveness `/health` (30/15/5/5) and readiness `/ready` (15/10/5/5).
+
+  No `IDENTITY_*`, `DATABASE_URL` or `JWT_*` keys
+- [ ] T028 [US3] In `ipx-cd/dev-ipxosai-services/values-dev-ops-jobs.yaml`, add `job-migrate-identity`
+  directly after `job-migrate-crm-factory`, copied from it, with these changes:
+  - `enabled: false` and `runId: "20261202-000"` (placeholder; the run overlay sets the real one);
+  - `imageRef: svc-identity` and `envFrom` of `svc-identity-secrets`;
+  - the guard compares against `'identity'`, and its error reads
+    `DATABASE_URL must contain exactly one schema=identity query parameter`;
+  - the breadcrumb is `DATABASE_PREFLIGHT connectivity=ok schema=identity`.
+
+  Keep `backoffLimit: 1`, `activeDeadlineSeconds: 600`, `shutdownIstioProxyOnExit: true`, the
+  `holdApplicationUntilProxyStarts` annotation, `command: ["sh", "-c"]` with one script argument,
+  and requests `100m`/`256Mi`, limits `1`/`512Mi`
+- [ ] T029 [P] [US4] In `ipx-cd/dev-ipxosai-services/templates/authorizationpolicy.yaml`, before the
+  `rabbitmq` block, add the `svc-identity-ingress` policy from contracts/ipx-cd-values.md:
+  `action: AUDIT`, selector `app: svc-identity`, one principal
+  `cluster.local/ns/{{ $ns }}/sa/web-ipx-ops`, no gateway principal. Add a comment citing ADR-0002
+  decision 4 and IPX-10628
+- [ ] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
+  - §4: image `<tag>`, which includes IPX-FIX;
+  - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
+  - §8.1 and §8.2: the values env and the Infisical `/svc-identity` keys.
+
+  Set "Last LLD review" to 2026-12-02 and name the developer as owner in §1
+- [ ] T031 [US5] Render and diff both chains (quickstart §3). Workload: exactly
+  `+InfisicalSecret/infisical-svc-identity` and `+AuthorizationPolicy/svc-identity-ingress`, with no
+  Deployment. Ops: no change. Confirm that `<tag>` exists in GHCR. Any other difference blocks the PR
+- [ ] T032 [US5] Local refusal checks (FR-005, FR-007, SC-007), following quickstart §2:
+  - run the `<tag>` image twice, once without `DATABASE_URL` and once without `IDENTITY_ISSUER`.
+    Expect a non-zero exit, the key named and no value printed;
+  - run the rendered `job-migrate-identity` script in the image against the svc-identity Compose
+    Postgres with `?schema=public`, with no schema, and with a duplicate `schema`. Expect exit 1
+    before any `prisma` call, and no `_prisma_migrations` table.
+
+  Record the outputs (redacted) in the PR body
+- [ ] T033 [US5] Commit, push `feat/ipx-9499-svc-identity-declare` and open the PR on
+  `ipxos-ai/ipx-cd`, titled "feat(dev): declare svc-identity (disabled), secrets, migrate Job and
+  AUDIT policy (IPX-9499)". The body has the render diff summary, the T032 results, the gate
+  evidence from T025, and "Refs IPX-9499"
+- [ ] T034 [US5] HELD Merge change 1 after the developer approves (T025 must be done). Then
+  quickstart §4: Argo `dev-ipxosai` Synced/Healthy, the `svc-identity-secrets` keys are exactly the
+  three, and no other app changed health (SC-006)
+
+**Checkpoint**: the secret is synced and the Job is catalogued. Nothing is running yet.
+
+---
+
+## Phase 5: User Story 3 — The data store is prepared (Priority: P1)
+
+**Goal**: `job-migrate-identity` exits 0 and is disarmed (FR-006–FR-008, SC-003).
+
+**Independent test**: quickstart §5. Exactly one finished row,
+`20261105090000_init_platform_user_identity_link`, and no Job left behind.
+
+- [ ] T035 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-arm` from `origin/main`,
+  add to `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`:
+  `job-migrate-identity: {enabled: true, runId: "<YYYYMMDD>-9499"}`, with a comment naming the
+  migration and "Disarm after the run". Leave every other entry unchanged. Render the ops chain: it
+  shows exactly one `+Job/job-migrate-identity-<runId>`, and no other Job is enabled. The values
+  must not set `services.svc-identity.enabled: true`
+- [ ] T036 [US3] Open the change 2a PR, titled "chore(dev-ops): run job-migrate-identity <runId>
+  (IPX-9499)", with the render evidence
+- [ ] T037 [US3] HELD LIVE Merge change 2a after the developer approves. Then sync `dev-ipxosai-ops`
+  and follow quickstart §5:
+  - the log shows `DATABASE_PREFLIGHT connectivity=ok schema=identity`, the migration applied and
+    exit 0, and the Job is `Succeeded` in Argo (confirm in Argo itself, because Cloudflare Access
+    may hide it);
+  - as `svc_identity_app`, `identity._prisma_migrations` has exactly one row, with `finished_at`
+    set and `rolled_back_at` null.
+
+  If it fails or the result is unclear: stop, follow runbook R1, and re-arm only with a new runId
+- [ ] T038 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-disarm`, set
+  `job-migrate-identity.enabled: false` in `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`,
+  keeping the runId, and add the result comment: "Ran as <runId>: dev-ipxosai-ops Healthy at <sha>.
+  Disarmed." Render the ops chain: the Job is gone. Open the PR
+- [ ] T039 [US3] HELD Merge change 2b after the developer approves. Confirm in Argo that no
+  `job-migrate-identity-*` Job remains
+
+**Checkpoint**: the schema is in place and nothing is armed.
+
+---
+
+## Phase 6: User Story 2 — The Ops Portal in dev gets a platform user (Priority: P1) 🎯 MVP
+
+**Goal**: svc-identity runs and serves the smoke sign-in (FR-001, FR-009, FR-015, SC-001, SC-002).
+
+**Independent test**: quickstart §6. A `201` then a `200` with the same `userId`, from the
+`web-ipx-ops` pod.
+
+- [ ] T040 [US2] On a fresh branch `feat/ipx-9499-svc-identity-enable`, set
+  `services.svc-identity.enabled: true` in `ipx-cd/dev-ipxosai-services/values-dev.yaml`. Replace
+  the stanza comment with "ENABLED <date>: job-migrate-identity <runId> exit 0;
+  20261105090000_init_platform_user_identity_link applied (IPX-9499)". Re-check that `<tag>` is
+  unchanged and still in GHCR
+- [ ] T041 [P] [US2] Bring `ipx-cd/docs/services/svc-identity.md` to the deployed state:
+  - §1: environments are dev (deployed);
+  - §7.3: the migration ran as `<runId>`;
+  - §10: probes as deployed;
+  - §11: Sentry project and environment `ipx-dev`;
+  - §14: R68 network half in AUDIT;
+  - §17: rollback, per research R12 (revert the enable change; the schema, rows and Orphan Secret
+    stay; image rollback only to a schema-compatible tag, otherwise switch off);
+  - Appendix B: remove the resolved owner, Sentry and deployment items, and keep golden signals
+    (§11.2) and the security reviewer open.
+- [ ] T042 [US2] Render and diff the workload chain. The only additions are `Deployment`, `Service`
+  and `ServiceAccount` `svc-identity` (plus any PodDisruptionBudget or ServiceMonitor the chart
+  defaults emit for it, which must be named `svc-identity`). Confirm that readiness is `/ready` and
+  liveness `/health` in the rendered Deployment (Done-when 7). Open the change 3 PR, titled
+  "feat(dev): enable svc-identity (IPX-9499)"
+- [ ] T043 [US2] HELD LIVE Merge change 3 after the developer approves. Then quickstart §6: the pod
+  is `1/1` Ready, Argo `dev-ipxosai` is Synced/Healthy, `/ready` returns 200 from the `web-ipx-ops`
+  pod, and no other app changed health (SC-006)
+- [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipxos-dev access token for
+  `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
+  `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
+  Expect `201 created:true` in under 3.5 s, then `200` with the same `userId` and `created:false` in
+  under 0.5 s. Record the status codes, timings and the `userId` (a platform ID, which may be
+  logged) on IPX-9499
+
+**Checkpoint**: MVP. ipx-ops in dev can resolve an operator to a platform user (unblocks IPX-9500 in
+dev).
+
+---
+
+## Phase 7: User Story 4 — Unexpected callers are visible (Priority: P2)
+
+**Goal**: the AUDIT policy behaves as specified (FR-010, SC-004).
+
+**Independent test**: quickstart §7.
+
+- [ ] T045 [US4] Read-only: `kubectl get ns dev-ipxosai --show-labels`, to find out whether the
+  namespace runs ambient (ztunnel) or sidecar (research R7). Pick the log source to match: the
+  ztunnel DaemonSet logs in `istio-system`, or the Envoy access log of the svc-identity pod. Check
+  that `kubectl -n dev-ipxosai get authorizationpolicy svc-identity-ingress -o yaml` shows
+  `action: AUDIT` and the single `web-ipx-ops` principal
+- [ ] T046 [US4] After T044's smoke calls, search the chosen log for svc-identity entries in the
+  last 15 minutes. Expect no AUDIT denial whose source is `sa/web-ipx-ops`. If there is one, the
+  principal is wrong: fix it in a new ipx-cd PR before anything else
+- [ ] T047 [US4] From one other workload (`kubectl -n dev-ipxosai exec deploy/svc-ref -- node -e
+  "fetch('http://svc-identity:4024/v1/users/me',{method:'POST'}).then(r=>console.log(r.status))"`),
+  expect `401`, and exactly one AUDIT denial naming `cluster.local/ns/dev-ipxosai/sa/svc-ref`.
+  Record both on IPX-9499 and comment on IPX-10628 that the audit window has started
+
+---
+
+## Phase 8: Polish and close-out (US5 and cross-cutting)
+
+- [ ] T048 [US5] Rollback dry run on paper. Walk LLD §17 against the merged commits: name the enable
+  commit to revert, and confirm the revert render removes only the `Deployment`, `Service` and
+  `ServiceAccount` `svc-identity`. Record this on IPX-9499 (Done-when 10). Nothing is reverted
+- [ ] T049 [P] Confirm `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml` on `origin/main` has
+  no `job-migrate-identity` with `enabled: true`, and that Argo shows no leftover Job
+- [ ] T050 [P] Update the spec 001 tasks file (`specs/001-ops-auth0-tenants/tasks.md`) for the dev
+  tasks completed in T017 and T022, and `specs/004-svc-identity-dev-deploy/tasks.md` for this
+  feature. Write `specs/004-svc-identity-dev-deploy/README.md` summarising what was delivered,
+  in the style of `specs/002-svc-identity/README.md`
+- [ ] T051 HELD Post the close-out comment on IPX-9499 mapping each Done-when item (1–10) to its
+  evidence task. Move IPX-9499 through the governance turns that own its state. Comment on IPX-9500
+  that dev svc-identity is live at `http://svc-identity:4024`, and on IPX-10629 (staging) with
+  pointers to this spec's contracts
+- [ ] T052 HELD Push `004-svc-identity-dev-deploy` in ipx-specs (over HTTPS, using the alex-ipxos
+  gh token) and open the spec PR
+
+---
+
+## Dependencies and execution order
+
+```text
+Phase 1 (T001–T006)
+  ├─► Phase 2 fix (T007–T016) ──────────┐
+  └─► Phase 3 US1 prereqs (T017–T025) ──┤   (can run in parallel)
+                                        ▼
+                Phase 4 change 1 (T026–T034)   needs T016 tag, T024 DSN; merge needs T025
+                                        ▼
+                Phase 5 US3 migrate (T035–T039)   2a → verify → 2b
+                                        ▼
+                Phase 6 US2 enable + smoke (T040–T044)   🎯 MVP
+                                        ▼
+                Phase 7 US4 AUDIT checks (T045–T047)
+                                        ▼
+                Phase 8 close-out (T048–T052)
+```
+
+- Inside Phase 3, T019 → T020 → T021 → T022 (T022 also needs T017) → T023. T017 and T024 can run
+  in parallel with the rest.
+- Inside Phase 4, T026–T030 touch different files or sections and can be drafted together (T026 and
+  T027 share a file: do them one after the other). T031 and T032 come after them.
+- Story order is fixed by the deployment: US1 → US3 → US2 → US4. US5 runs through every change
+  (render, diff, refusal checks, rollback).
+
+## Parallel examples
+
+- **Phase 2 and Phase 3 together**: one person runs the IPX-FIX `ipx-fix` cycle (T009–T014), while
+  the Auth0 tenant (T017) and the Sentry project (T024) are delegated, and the Postgres work
+  (T019–T020) goes to whoever has admin access.
+- **Phase 2 RED**: T009 and T010 are separate test files, so they can be written in parallel.
+- **Phase 4 drafting**: T029 (policy template) and T030 (LLD) can be written in parallel with
+  T026–T028 (values files).
+
+## Implementation strategy
+
+1. **MVP = Phase 6 done.** svc-identity serves the smoke sign-in in dev. Everything before it is
+   necessary, and nothing after it is needed to unblock IPX-9500.
+2. Phases 7–8 complete the ticket's Done-when items 4 and 10 and the close-out.
+3. Stop points: each HELD or LIVE task is a natural pause. The plan is safe to leave half-done at
+   any checkpoint. Even after change 1 merges, nothing is running and nothing is armed.
+
+## Done-when traceability (IPX-9499)
+
+| Done-when | Tasks |
+|---|---|
+| 1 Runs from an existing tag; Synced/Healthy | T016, T031, T043 |
+| 2 Migration exit 0 before enable; row present; disarmed | T037, T038, T039 |
+| 3 Smoke 201 then 200 with the same userId | T044 |
+| 4 AUDIT, single principal, denial behaviour | T045, T046, T047 |
+| 5 Missing secret refuses start (local) | T032 |
+| 6 Migration guard (local) | T032 |
+| 7 Probes `/ready` and `/health` in the render | T042 (behaviour: IPX-10626 tests) |
+| 8 Readiness never calls Auth0 | IPX-10626 unit test, cited in T042 |
+| 9 Render scoped to svc-identity | T031, T035, T038, T042 |
+| 10 Rollback documented | T041, T048 |
