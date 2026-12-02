@@ -312,7 +312,10 @@ they leave the data in place.
     (FR-021).
   - IPX-10626 (image publishing and the database-checking readiness) is done.
 - **Image**: The pinned version is the svc-identity build published from `main` that includes
-  IPX-10626 (`a2bc94f` or later). The exact version is chosen in the plan.
+  IPX-10626 and the runtime schema fix found during planning (research R1: today's `a2bc94f`
+  ignores `?schema=identity` at runtime, so every sign-in would fail in dev). That fix is
+  application code, on its own sub-issue of IPX-9499, delivered through `ipx-discuss` and `ipx-fix`
+  before the first deployment change merges.
 - **Runtime sizing, port and probe timings** are as recorded in the ticket and the LLD (one copy,
   port 4024). They are not restated here.
 - **Dev only**: Production-grade service levels, golden-signal metrics (LLD §11.2), in-service caller
