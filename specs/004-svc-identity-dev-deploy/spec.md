@@ -9,6 +9,9 @@ a branch in `ipxos-ai/ipx-cd`)
 
 **Input**: User description: "I am taking over from Graeme, so let's work on the spec for this one":
 IPX-9499, deploy svc-identity to dev, taken over from Graeme Kelly with its agreed scope and design.
+Scope addition (2026-12-02): "I will take over all blockers as well. If some I can't do, I will
+delegate it to people who have access to necessary platforms". The developer now also owns IPX-10627
+and the dev half of IPX-9497.
 
 **Linear**: [IPX-9499](https://linear.app/ipxos-ai/issue/IPX-9499) · **Canon**: TRU.IAM.R66,
 TRU.IAM.R68 (network half only) · **Design record**: svc-identity ADR-0002, the IPX-9499 sequences,
@@ -21,7 +24,39 @@ those decisions and does not reopen them.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - The Ops Portal in dev can turn a signed-in operator into a platform user (Priority: P1)
+### User Story 1 - The shared dev platforms are ready for the identity service (Priority: P1)
+
+Before any deployment change is merged, the identity service gets three things in the shared dev
+platforms. First, its own area in the shared dev database, with a low-privilege role that can reach
+only that area. Second, its folder in the secrets manager, holding the database address, the issuer
+and the intended recipient. Third, its error-tracking project. The developer does each of these, or
+hands it to someone with access to that platform. The issuer and intended recipient come from the dev
+identity provider tenant (the dev half of IPX-9497, tracked in spec 001).
+
+**Why this priority**: Nothing else can start without this. The deployment's secret connection is
+created even while the service is switched off, so a missing folder could degrade the whole shared
+dev environment (IPX-10627).
+
+**Independent Test**: Connect with the new role and confirm it can query its own area and cannot
+reach any other service's area. Confirm the secrets folder holds the three settings, and that its
+issuer matches the dev tenant's published issuer exactly. Confirm the error-tracking project exists.
+
+**Acceptance Scenarios**:
+
+1. **Given** the database role and area exist, **When** a connection is made with that role, **Then**
+   it can run a trivial query in its own area and is refused access to every other service's area.
+2. **Given** the dev identity provider tenant is set up (IPX-9497 dev half), **When** the secrets
+   folder is inspected, **Then** it holds the database address naming exactly the identity area, and
+   an issuer and intended recipient that match the tenant's published values character for character.
+   It holds no client credentials.
+3. **Given** the error-tracking project exists, **When** its reporting address is recorded, **Then**
+   it is available for the deployment configuration and recorded on the ticket.
+4. **Given** a step was delegated, **When** it is complete, **Then** the ticket records who did it
+   and when, and the developer has verified the result against these scenarios.
+
+---
+
+### User Story 2 - The Ops Portal in dev can turn a signed-in operator into a platform user (Priority: P1)
 
 The identity service (svc-identity, built in IPX-9498) runs in the shared dev environment. When the
 Ops Portal's server presents a signed-in operator's proof of identity, the service answers with that
@@ -47,7 +82,7 @@ reports the same user as existing.
 
 ---
 
-### User Story 2 - The service's data store is prepared before the service takes traffic (Priority: P1)
+### User Story 3 - The service's data store is prepared before the service takes traffic (Priority: P1)
 
 Before the service is switched on, a one-off, operator-triggered step creates the service's tables in
 its own area of the shared dev database. The service never changes the database structure itself.
@@ -76,7 +111,7 @@ changes nothing.
 
 ---
 
-### User Story 3 - Only the Ops Portal is expected to call the service, and other callers are visible (Priority: P2)
+### User Story 4 - Only the Ops Portal is expected to call the service, and other callers are visible (Priority: P2)
 
 The dev environment's network policy names the Ops Portal's server as the identity service's only
 expected caller. In this first phase the policy records other callers and blocks nobody, as every
@@ -102,7 +137,7 @@ refused by the service.
 
 ---
 
-### User Story 4 - An operator can roll out, check and roll back the service safely (Priority: P2)
+### User Story 5 - An operator can roll out, check and roll back the service safely (Priority: P2)
 
 Whoever does the rollout has three steps to follow: add the service switched off, prepare the data
 store, then switch the service on. Each step can be checked on its own before anything goes live, and
@@ -198,7 +233,23 @@ they leave the data in place.
   user on the first call and return the same user on the second.
 - **FR-016**: All work MUST be done on branches. Merging into the deployment repository, arming the
   preparation step and switching the service on each need the developer's explicit approval before
-  they happen.
+  they happen. So does every change to a shared dev platform: the database, the secrets manager, the
+  error-tracking tool and the identity provider tenant.
+- **FR-017**: Before the first deployment change is merged, the shared dev database MUST have an
+  `identity` area and a low-privilege role. The role can use that area and make structure changes
+  there only, and cannot reach any other service's area (IPX-10627).
+- **FR-018**: Before the first deployment change is merged, the secrets manager MUST hold the identity
+  service's dev folder with the database address, the issuer and the intended recipient. The issuer
+  MUST equal the dev tenant's published issuer character for character. The folder MUST hold no
+  client credentials (IPX-10627, IPX-9497).
+- **FR-019**: An error-tracking project for the identity service MUST exist before switch-on. Its
+  reporting address MUST be recorded on the ticket (IPX-10627).
+- **FR-020**: The dev identity provider tenant MUST be set up and verified to spec 001's checklist
+  (its dev tasks) before the issuer and intended recipient are written to the secrets folder. That
+  work stays in spec 001 and is not repeated here.
+- **FR-021**: Any prerequisite step done by someone else MUST be recorded on its ticket with who did
+  it and when, and MUST be verified by the developer against User Story 1 before the rollout
+  continues.
 
 ### Key Entities
 
@@ -214,6 +265,10 @@ they leave the data in place.
   feature it lists the single initial change as finished.
 - **Network policy entry**: The rule naming the expected caller of the identity service, in
   record-only mode.
+- **Database role and area (dev)**: The identity service's own area of the shared dev database and
+  the low-privilege role that can reach only it.
+- **Error-tracking project**: Where the running service reports operational errors. It has a
+  reporting address that goes into the deployment configuration.
 
 ## Success Criteria *(mandatory)*
 
@@ -235,16 +290,27 @@ they leave the data in place.
 - **SC-007**: The two refusal checks are each demonstrated once, in a local or offline run: the
   service refusing to start with a missing secret, and the preparation step refusing a wrong database
   area. Neither is demonstrated by breaking shared dev.
+- **SC-008**: All prerequisites pass before the first deployment change merges. The service's role
+  reaches its own area and is refused by 100% of the other services' areas it is tried against. All
+  3 secret settings are present, and the issuer matches the published issuer exactly. The
+  error-tracking project exists.
 
 ## Assumptions
 
 - **Ownership**: The developer has taken over IPX-9499 from Graeme Kelly (2026-12-02). Graeme's
   design decisions (ADR-0002, recorded 2026-11-12, with the owner's choices on record-only policy and
   the R68 split) stand as agreed.
-- **Prerequisites stay outside this feature.** IPX-10627 (dev database role and area, the secrets
-  folder, the error-tracking project) is an operator action tracked on its own ticket. It must be
-  done before change (1) is merged. IPX-9497 provides the dev issuer and intended recipient.
-  IPX-10626 (image publishing and the database-checking readiness) is done.
+- **Prerequisites are in scope, owned by the developer (2026-12-02).**
+  - IPX-10627 (dev database role and area, the secrets folder, the error-tracking project) is part
+    of this feature as User Story 1. It stays on its own ticket, which is reassigned to the developer.
+  - The dev half of IPX-9497 (the dev tenant, then the issuer and intended recipient in the
+    secrets) is already assigned to the developer. It is done from spec 001's tasks and verified to
+    spec 001's checklist, and this feature waits on it (FR-020). The staging half of IPX-9497 is not
+    needed here.
+  - Where the developer lacks access to a platform (shared dev database admin, Infisical, Sentry,
+    Auth0), the step is delegated to someone who has it, and the developer verifies the result
+    (FR-021).
+  - IPX-10626 (image publishing and the database-checking readiness) is done.
 - **Image**: The pinned version is the svc-identity build published from `main` that includes
   IPX-10626 (`a2bc94f` or later). The exact version is chosen in the plan.
 - **Runtime sizing, port and probe timings** are as recorded in the ticket and the LLD (one copy,
