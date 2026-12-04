@@ -178,7 +178,7 @@ written check.
 ## R9. Dev identity provider values (IPX-9497, dev half)
 
 **Finding**: spec 001's dev tasks (T006–T012, T014) are still open. IPX-9500's rehearsal used the
-sandbox tenant `dev-ipxos-play`, not `ipxos-dev`.
+sandbox tenant `dev-ipxos-play`, not `ipx-platform-dev`.
 
 **Decision**: complete spec 001's dev tasks first, then write `IDENTITY_ISSUER` (the tenant's
 discovery `issuer`, byte-exact, with a trailing `/`, which the svc-identity config requires) and

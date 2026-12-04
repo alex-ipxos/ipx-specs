@@ -156,10 +156,10 @@ ticket.
 
 This phase can run alongside Phase 2.
 
-- [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipxos-dev` tenant, as
+- [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipx-platform-dev` tenant, as
   written in `specs/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
   Tick them there, not here. Then run spec 001's verification checklist
-  (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipxos-dev` only, and record the result on
+  (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipx-platform-dev` only, and record the result on
   IPX-9497 (FR-020). Every item must pass before T022. Spec 001's own T015 (an independent run
   against both tenants) is still owed on IPX-9497 and is not done here
 - [ ] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
@@ -186,7 +186,7 @@ This phase can run alongside Phase 2.
   dev-ipxosai `InfisicalSecret`s can read the folder (same scope as `/svc-crm-factory`)
 - [ ] T022 [US1] LIVE (IPX-9497 T014, dev part) Add `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` to
   Infisical `/svc-identity` (dev):
-  - `IDENTITY_ISSUER` is the `issuer` from the ipxos-dev tenant's
+  - `IDENTITY_ISSUER` is the `issuer` from the ipx-platform-dev tenant's
     `/.well-known/openid-configuration`, byte-exact, ending in `/`;
   - `IDENTITY_AUDIENCE` is `svc-identity`.
 
@@ -352,7 +352,7 @@ This phase can run alongside Phase 2.
   (`node -e "import('@sentry/node').then(S=>{S.init({dsn:process.env.SENTRY_DSN,environment:'ipx-dev'});S.captureMessage('svc-identity dev deploy check');return S.flush(5000)})"`),
   and record the event ID on IPX-9499. This proves the DSN and network path. The environment tag
   that the service itself sets is proven by IPX-12004's unit test
-- [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipxos-dev access token for
+- [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
   Expect `201 created:true` in under 3.5 s, then `200` with the same `userId` and `created:false` in

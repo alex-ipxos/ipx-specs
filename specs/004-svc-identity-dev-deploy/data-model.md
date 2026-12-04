@@ -28,7 +28,7 @@ A rollback returns it to *declared, disabled*.
 | Key | Content | Rule |
 |---|---|---|
 | `DATABASE_URL` | `postgresql://svc_identity_app:…@devcore-ipxosai-postgresql.devcore-ipxosai.svc.cluster.local:5432/<db>?schema=identity` | Exactly one `schema=identity` (FR-007, FR-018) |
-| `IDENTITY_ISSUER` | ipxos-dev tenant discovery `issuer` | Byte-exact, ends in `/` (FR-018) |
+| `IDENTITY_ISSUER` | ipx-platform-dev tenant discovery `issuer` | Byte-exact, ends in `/` (FR-018) |
 | `IDENTITY_AUDIENCE` | `svc-identity` | No whitespace |
 
 No client ID or secret. The Kubernetes Secret `svc-identity-secrets` is synced by

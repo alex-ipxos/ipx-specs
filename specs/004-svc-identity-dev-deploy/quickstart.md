@@ -105,7 +105,7 @@ On `Failed` or `DeadlineExceeded`: stop. Follow runbook R1 in
     node -e "fetch('http://svc-identity:4024/ready').then(r=>console.log(r.status))"
   ```
   **Expect** `200`.
-- Smoke sign-in. Get an ipxos-dev access token for audience `svc-identity` (spec 001 quickstart
+- Smoke sign-in. Get an ipx-platform-dev access token for audience `svc-identity` (spec 001 quickstart
   step 6, done locally; never paste the token anywhere). Then from the `web-ipx-ops` pod, POST
   `http://svc-identity:4024/v1/users/me` with `Authorization: Bearer $TOKEN` twice, timing each call.
   **Expect** `201 {created:true}` in under 3.5 s, then `200` with the same `userId` and

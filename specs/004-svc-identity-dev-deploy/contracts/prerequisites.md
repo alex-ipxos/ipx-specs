@@ -8,15 +8,21 @@ the values file named.
 
 ## P1. Dev identity provider tenant (IPX-9497, spec 001)
 
-Spec 001 tasks T006–T012 run for `ipxos-dev`. Then the dev part of T014 writes to Infisical
+Spec 001 tasks T006–T012 run for `ipx-platform-dev`. Then the dev part of T014 writes to Infisical
 `/svc-identity` (dev):
 
-- `IDENTITY_ISSUER` = `curl -s https://<ipxos-dev-domain>/.well-known/openid-configuration | jq -r .issuer`,
+- `IDENTITY_ISSUER` = `curl -s https://ipx-platform-dev.jp.auth0.com/.well-known/openid-configuration | jq -r .issuer`,
   byte-exact, ending in `/`;
 - `IDENTITY_AUDIENCE` = `svc-identity`.
 
 **Check**: spec 001's quickstart checklist passes for dev, and the stored issuer equals the published
 issuer exactly.
+
+**Tenant change (2026-12-04, developer decision)**: the dev tenant is `ipx-platform-dev` in the
+identity provider's Japan region (`jp-1`, domain `ipx-platform-dev.jp.auth0.com`), not spec 001's
+`ipxos-dev` in AU. This departs from spec 001 FR-002 (Australian region), and spec 001 needs an
+amendment on IPX-9497. Every other spec 001 setting (connection, Action, API, application, URLs)
+still applies to the new tenant.
 
 ## P2. Postgres role and schema (IPX-10627 item 2)
 
