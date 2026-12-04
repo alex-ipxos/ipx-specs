@@ -212,7 +212,7 @@ This phase can run alongside Phase 2.
 [contracts/ipx-cd-values.md](contracts/ipx-cd-values.md) "Change 1". Depends on T016 (tag) and T024
 (DSN). It merges only after T025.
 
-- [ ] T026 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `infisicalSecrets`, add
+- [x] T026 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `infisicalSecrets`, add
   `infisical-svc-identity` with `secretsPath: /svc-identity`, `envSlug: dev` and
   `k8sSecretName: svc-identity-secrets`, placed after `infisical-svc-crm-factory`
 - [ ] T027 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `services`, add
@@ -243,10 +243,11 @@ This phase can run alongside Phase 2.
   `action: AUDIT`, selector `app: svc-identity`, one principal
   `cluster.local/ns/{{ $ns }}/sa/web-ipx-ops`, no gateway principal. Add a comment citing ADR-0002
   decision 4 and IPX-10628
-  - T028 and T029 are committed as `5f2938ee` on local ipx-cd branch `feat/ipx-9499-svc-identity-declare`
-    (not pushed). The render against origin/main `252e641f` adds only
-    `AuthorizationPolicy/svc-identity-ingress` to the workload chain, and the ops chain is unchanged. The
-    PR opens with T026/T027 once the image tag and the DSN exist
+  - T028 and T029 are `d9295895`, and T026 plus T027 with the Sentry DSN are `281d9b26`, on local
+    ipx-cd branch `feat/ipx-9499-svc-identity-declare` (not pushed, rebased on origin/main `6ade34b0`).
+    The workload render adds only `InfisicalSecret/infisical-svc-identity` and
+    `AuthorizationPolicy/svc-identity-ingress`; the ops chain is unchanged. T027 stays open until the
+    placeholder `image.tag: "TBD-IPX-12004"` is replaced with the T016 tag, which must happen before push
 - [ ] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
   - §4: image `<tag>`, which includes IPX-12004;
   - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
