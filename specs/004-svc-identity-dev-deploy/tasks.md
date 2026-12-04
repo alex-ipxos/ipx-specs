@@ -248,7 +248,7 @@ This phase can run alongside Phase 2.
     The workload render adds only `InfisicalSecret/infisical-svc-identity` and
     `AuthorizationPolicy/svc-identity-ingress`; the ops chain is unchanged. T027 stays open until the
     placeholder `image.tag: "TBD-IPX-12004"` is replaced with the T016 tag, which must happen before push
-- [ ] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
+- [x] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
   - §4: image `<tag>`, which includes IPX-12004;
   - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
   - §8.1 and §8.2: the values env and the Infisical `/svc-identity` keys, plus a `SENTRY_ENVIRONMENT`
@@ -270,6 +270,9 @@ This phase can run alongside Phase 2.
     before any `prisma` call, and no `_prisma_migrations` table.
 
   Record the outputs (redacted) in the PR body
+  - Rehearsed 2026-12-04 on an image built locally from svc-identity `f4692ee`: every refusal exits 1
+    naming the key and printing no value; the Job guard refuses all three URLs before any `prisma`
+    call and creates no `_prisma_migrations`. Rerun on the published tag before T033
 - [ ] T033 [US5] Commit, push `feat/ipx-9499-svc-identity-declare` and open the PR on
   `ipxos-ai/ipx-cd`, titled "feat(dev): declare svc-identity (disabled), secrets, migrate Job and
   AUDIT policy (IPX-9499)". The body has the render diff summary, the T032 results, the gate
