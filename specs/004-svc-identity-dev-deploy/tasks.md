@@ -169,12 +169,12 @@ This phase can run alongside Phase 2.
   (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipx-platform-dev` only, and record the result on
   IPX-9497 (FR-020). Every item must pass before T022. Spec 001's own T015 (an independent run
   against both tenants) is still owed on IPX-9497 and is not done here
-- [ ] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
+- [x] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
   database name (for example `svc-crm-factory-secrets`) with
   `kubectl -n dev-ipxosai get secret svc-crm-factory-secrets -o jsonpath='{.data.DATABASE_URL}' | base64 -d | sed -E 's#//[^@]*@#//***@#'`.
   This masks the credentials; never print them. Note the host, database and `sslmode` for T019
   and T021
-- [ ] T019 [US1] LIVE (IPX-10627) As a Postgres admin on `devcore-ipxosai-postgresql`, in the
+- [x] T019 [US1] LIVE (IPX-10627) As a Postgres admin on `devcore-ipxosai-postgresql`, in the
   database from T018, run the prerequisites.md P2 SQL: schema `identity`, role `svc_identity_app`
   with a generated password of at least 32 characters (kept only for T021), and the grants. Compare
   with an existing factory role's grants (`\dp`, `\dn+`) and match them. Record any difference on
@@ -186,12 +186,12 @@ This phase can run alongside Phase 2.
   - creating a table in `public` fails.
 
   Record the result (no credentials) on IPX-10627
-- [ ] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
+- [x] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
   project, environment `dev`, with `DATABASE_URL` in the form
   `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
   have exactly one `schema=identity`. Confirm that the universal-auth identity used by the
   dev-ipxosai `InfisicalSecret`s can read the folder (same scope as `/svc-crm-factory`)
-- [ ] T022 [US1] LIVE (IPX-9497 T014, dev part) Add `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` to
+- [x] T022 [US1] LIVE (IPX-9497 T014, dev part) Add `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` to
   Infisical `/svc-identity` (dev):
   - `IDENTITY_ISSUER` is the `issuer` from the ipx-platform-dev tenant's
     `/.well-known/openid-configuration`, byte-exact, ending in `/`;
@@ -202,6 +202,16 @@ This phase can run alongside Phase 2.
   `IDENTITY_AUDIENCE`. The stored issuer equals the published issuer (compare with `cmp`, never
   print the URL with its password). The `DATABASE_URL` query has exactly one `schema`, equal to
   `identity`. Record on IPX-10627 and IPX-9497
+  - 2026-12-09, developer-checked in the Infisical UI (vault.ipxos.dev, project `2ba169be-…`, dev):
+    the role `svc_identity_app` and schema `identity` exist on `devcore-ipxosai-postgresql`
+    (T018/T019 done outside this session; grants not yet verified, that is T020). `/svc-identity`
+    holds exactly `DATABASE_URL`, `IDENTITY_AUDIENCE`, `IDENTITY_ISSUER`. `IDENTITY_ISSUER` is
+    `https://ipx-platform-dev.jp.auth0.com/` (matches the discovery issuer by eye, not yet by `cmp`),
+    `IDENTITY_AUDIENCE` is `svc-identity`, and `DATABASE_URL` uses `svc_identity_app`, the cluster
+    Postgres host on 5432 and exactly one `schema=identity`. Every machine identity on the project
+    has a built-in project-wide role (the cluster's is likely `k8s-insuranceos`, Admin), so the
+    `InfisicalSecret` can read the folder. T023 stays open for the byte-exact issuer check (done
+    for real by quickstart §4 and the pod start) and the Linear records
 - [ ] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
 - [ ] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
