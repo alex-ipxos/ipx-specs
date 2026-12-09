@@ -186,6 +186,10 @@ This phase can run alongside Phase 2.
   - creating a table in `public` fails.
 
   Record the result (no credentials) on IPX-10627
+  - Deferred 2026-12-09 (developer decision): no dev-cluster access or `psql` locally. The script
+    `repos/t020-verify-svc-identity-role.sh` is ready for whoever has access. T037's migration
+    proves the role can create in `identity`; only T020 proves it cannot reach other schemas.
+    Must run before T043 (switch-on)
 - [x] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
   project, environment `dev`, with `DATABASE_URL` in the form
   `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
