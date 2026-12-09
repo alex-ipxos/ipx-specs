@@ -24,6 +24,13 @@ identity provider's Japan region (`jp-1`, domain `ipx-platform-dev.jp.auth0.com`
 amendment on IPX-9497. Every other spec 001 setting (connection, Action, API, application, URLs)
 still applies to the new tenant.
 
+**Interim sign-in route (2026-12-09, developer decision)**: the Google OAuth client has no redirect
+URI for this tenant yet and only the platform team can add it, so dev runs on spec 001's sandbox
+route (`google-oauth2` on Auth0 developer keys plus the email-suffix Action) until then. It changes
+neither `IDENTITY_ISSUER` nor `IDENTITY_AUDIENCE`, so P1's values and this spec's steps stand. It
+must be swapped to the Workspace route when platform is available (spec 001 tasks.md, T006 notes);
+the swap includes deleting the `google-oauth2|…` platform users created meanwhile.
+
 ## P2. Postgres role and schema (IPX-10627 item 2)
 
 Run as a Postgres admin on `devcore-ipxosai-postgresql`, in the shared app database that the factory

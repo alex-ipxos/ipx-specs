@@ -27,6 +27,9 @@ Sentry report the `ipx-dev` environment (R2). Delivery, in order:
 5. **ipx-cd change 3**: switch on, the LLD in its deployed state, then the smoke sign-in and the
    AUDIT checks.
 
+`<tag>` = `2527751` (IPX-12004 merge commit, ipxos-ai/svc-identity#5; published to
+`ghcr.io/ipxos-ai/svc-identity` on 2026-12-09).
+
 ## Technical Context
 
 **Language/Version**:

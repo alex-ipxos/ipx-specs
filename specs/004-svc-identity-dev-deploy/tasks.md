@@ -100,14 +100,14 @@ there first.
   requires. Before T008, reconcile T009–T013 with the discuss and implementation-plan output, and
   edit them here if anything changed
 - [x] T008 (IPX-12004) `ipx-branch` for IPX-12004 in `svc-identity/` (it opens the draft PR). Done: branch `feat/ipx-12004-honour-db-schema`, draft PR ipxos-ai/svc-identity#5
-- [ ] T009 [P] (IPX-12004) RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/prisma.test.ts` (flat
+- [x] T009 [P] (IPX-12004) RED via `ipx-fix`: unit tests in `svc-identity/tests/unit/prisma.test.ts` (flat
   layout, like the existing `tests/unit/*.test.ts`). Assert that
   `buildPgConfig('postgresql://u:p@h:5432/d?schema=identity')` returns
   `options: '-c search_path="identity",public'` and `schema: 'identity'`, and that the adapter is
   constructed with `{ schema: 'identity' }`. Assert that a URL without `schema` yields no `options`
   and no schema. `buildPgConfig` does **not** validate: it receives a URL that config has already
   accepted (see T010)
-- [ ] T010 [P] (IPX-12004) RED via `ipx-fix`: extend `svc-identity/tests/unit/config.test.ts`. Config is the
+- [x] T010 [P] (IPX-12004) RED via `ipx-fix`: extend `svc-identity/tests/unit/config.test.ts`. Config is the
   single validator of the schema (Principle IX). Assert that:
   - `?schema=identity` is accepted;
   - a schema not matching `^[A-Za-z_][A-Za-z0-9_]{0,62}$` (for example `bad-name`), or a duplicated
@@ -117,30 +117,34 @@ there first.
     `SENTRY_ENVIRONMENT` when set and `ENVIRONMENT` otherwise.
 
   There is no `instrument.test.ts`: `instrument.ts` only reads `config.sentryEnvironment`
-- [ ] T011 (IPX-12004) RED via `ipx-fix`: integration test
+- [x] T011 (IPX-12004) RED via `ipx-fix`: integration test
   `svc-identity/tests/integration/schema-qualified.test.ts` against the Compose Postgres. It creates
   schema `identity_it`, runs `prisma migrate deploy` with `?schema=identity_it`, then runs the
   resolve-or-create flow (first call 201, second 200, same `userId`) through the app with that URL.
   Assert the rows are in `identity_it.platform_user` and that `public.platform_user` does not exist.
   It drops the schema afterwards. Name the test `AC-1:` per IPX-12004's acceptance
-- [ ] T012 (IPX-12004) GREEN via `ipx-fix`: implement `buildPgConfig`, `extractSchema` and
+- [x] T012 (IPX-12004) GREEN via `ipx-fix`: implement `buildPgConfig`, `extractSchema` and
   `createPrismaClient` in `svc-identity/src/db/prisma.ts`, keeping `connectionTimeoutMillis: 3000`.
   Validate the schema in `svc-identity/src/config/index.ts` (the only reader of `process.env`, and
   the only validator). Add `SENTRY_ENVIRONMENT` to the zod schema and a resolved
   `sentryEnvironment` to the `Config` type, and have `svc-identity/src/instrument.ts` pass
   `environment: config.sentryEnvironment`. T009–T011 must pass, and so must `npm test`,
   `npm run test:integration`, `lint`, `typecheck`, `knip` and coverage of at least 70%
-- [ ] T013 [P] (IPX-12004) Via `ipx-fix`: document `SENTRY_ENVIRONMENT` and the `?schema=` behaviour in
+- [x] T013 [P] (IPX-12004) Via `ipx-fix`: document `SENTRY_ENVIRONMENT` and the `?schema=` behaviour in
   `svc-identity/.env.example` (commented, local value unchanged), `svc-identity/README.md` and
   `svc-identity/docs/observability/ipx-9499-observability.md` (the Sentry `environment` row)
-- [ ] T014 (IPX-12004) Run `ipx-pre-audit`, `ipx-audit`, `ipx-verify-qa` (quickstart §1 locally) and
+- [x] T014 (IPX-12004) Run `ipx-pre-audit`, `ipx-audit`, `ipx-verify-qa` (quickstart §1 locally) and
   `ipx-verify-gov` for IPX-12004, then `ipx-pr` (promote the PR to ready)
-- [ ] T015 HELD (IPX-12004) `ipx-merge` IPX-12004 after the developer approves. The merge publishes the image and
+- [x] T015 HELD (IPX-12004) `ipx-merge` IPX-12004 after the developer approves. The merge publishes the image and
   deploys nothing
-- [ ] T016 (IPX-12004) Record the published tag: after the merge,
+  - T009–T014 landed on `feat/ipx-12004-honour-db-schema` (RED `9097416`, GREEN `62da5aa`/`83630f0`,
+    docs `011b916`, whitespace fix `928dfbe`/`0b1e8e8`, verify-gov signed `a775dfd`); all PR checks green.
+    The developer merged ipxos-ai/svc-identity#5 on 2026-12-09 as `2527751`
+- [x] T016 (IPX-12004) Record the published tag: after the merge,
   `gh api orgs/ipxos-ai/packages/container/svc-identity/versions --jq '.[0].metadata.container.tags'`
   must include the merge commit's short SHA. Write it into plan.md "Summary" as `<tag>` =
   `<short-sha>`
+  - Done 2026-12-09: GHCR tags `2527751`, `latest`, `main` (created 19:40 UTC); `<tag>` = `2527751`
 
 **Checkpoint**: an image exists that serves correctly with `?schema=identity`.
 
@@ -159,6 +163,9 @@ This phase can run alongside Phase 2.
 - [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipx-platform-dev` tenant, as
   written in `specs/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
   Tick them there, not here. Then run spec 001's verification checklist
+  - 2026-12-09: dev runs on the interim sandbox sign-in route (contracts/prerequisites.md P1) until
+    platform adds the Google redirect URI. That is enough for T022 and the T044 smoke sign-in; T017
+    itself closes only after the swap to the Workspace route
   (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipx-platform-dev` only, and record the result on
   IPX-9497 (FR-020). Every item must pass before T022. Spec 001's own T015 (an independent run
   against both tenants) is still owed on IPX-9497 and is not done here
