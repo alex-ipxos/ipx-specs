@@ -319,6 +319,8 @@ This phase can run alongside Phase 2.
   evidence from T025, and "Refs IPX-9499"
   - 2026-12-09: pushed (rebased on origin/main `b536c1a7`, re-rendered with the same result) and
     opened as ipxos-ai/ipx-cd#2723
+  - First CI run failed `Helm validation` (`check-no-comments.sh`: the ops Job values allow no `#`;
+    the `job-migrate-identity` comment). Fixed in `15c59ddb`; all checks green at that head
 - [ ] T034 [US5] HELD Merge change 1 after the developer approves (T025 must be done). Then
   quickstart §4: Argo `dev-ipxosai` Synced/Healthy, the `svc-identity-secrets` keys are exactly the
   three, and no other app changed health (SC-006)
