@@ -216,8 +216,10 @@ This phase can run alongside Phase 2.
     has a built-in project-wide role (the cluster's is likely `k8s-insuranceos`, Admin), so the
     `InfisicalSecret` can read the folder. T023 stays open for the byte-exact issuer check (done
     for real by quickstart §4 and the pod start) and the Linear records
-- [ ] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
+- [x] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
+  - 2026-12-09: the developer confirmed the project exists; its DSN is already in ipx-cd
+    `values-dev.yaml` (T027). Recording the DSN on IPX-9499 goes with the T025 evidence comment
 - [ ] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
   step names who did it and when. Then post the evidence comment on IPX-10627 (HELD), with the
   checks from T020, T023 and T024 and no credentials. Do **not** move IPX-10627 to Done: Principle
