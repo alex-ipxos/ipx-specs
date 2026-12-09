@@ -107,6 +107,18 @@ owner creates them in AU. For now the setup is rehearsed on the tenant you were 
     `platform_user` rows whose provider subject is `google-oauth2|…` (a new subject on the swap
     means a new platform user, TRU.IAM.R66); rerun T010–T012. Request to platform:
     https://claude.ai/artifact/9Qgj6qTKvY9TPcjZmv6xWU
+  - **Interim route set up and checked (2026-12-09)**: Database sign-ups disabled; `svc-identity`
+    API (RS256, RBAC/permissions/offline access off); the auto-created "svc-identity (Test
+    Application)" deleted; ipx-ops Regular Web App with the two dev callbacks, authorised on the API
+    for User-delegated Access only (no permissions; Client and Anonymous Access off: newer tenants
+    refuse the authorize request without it, now runbook step 4); sandbox Action deployed and bound
+    as the only post-login Action, deployed code identical to the repo file (1099 bytes, step 6);
+    `google-oauth2` (Auth0 dev keys) enabled for ipx-ops only. Probes: ipxos.ai account gets a
+    `code`, personal account gets `access_denied`; the unregistered `redirect_uri` and
+    `dbconnections/signup` probes were reported done (outcomes not recorded). Token check
+    (`repos/token-check-ipx-platform-dev.sh`): `alg` RS256, `iss` = discovery issuer, `aud` =
+    [`svc-identity`, `…/userinfo`], claims `aud azp exp iat iss scope sub` only. Still not T006–T012:
+    they close after the swap
 - [ ] T007 [US2] MANUAL. Runbook step 5: create, deploy and bind `Restrict to ipxos.ai` as the only
   Login-flow Action
 - [ ] T008 [US2] MANUAL. Runbook step 6: the deployed-code diff prints nothing (failure mode 13)
