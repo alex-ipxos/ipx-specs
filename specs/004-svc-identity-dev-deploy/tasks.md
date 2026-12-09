@@ -220,10 +220,13 @@ This phase can run alongside Phase 2.
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
   - 2026-12-09: the developer confirmed the project exists; its DSN is already in ipx-cd
     `values-dev.yaml` (T027). Recording the DSN on IPX-9499 goes with the T025 evidence comment
-- [ ] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
+- [x] T025 [US1] Gate review. Confirm that T017–T024 are done and recorded, and that every delegated
   step names who did it and when. Then post the evidence comment on IPX-10627 (HELD), with the
   checks from T020, T023 and T024 and no credentials. Do **not** move IPX-10627 to Done: Principle
   VII leaves Done to the governance turns or the developer, who moves it by hand
+  - 2026-12-09: gate passed by the developer with exceptions T017 (interim sign-in route), T020
+    (deferred, required before T043) and T023 (issuer compared by eye). Evidence posted on
+    IPX-10627 (comment 5ac08155); IPX-10627 left in Todo
 
 **Checkpoint**: change 1 can merge without risk to shared dev.
 
@@ -310,10 +313,12 @@ This phase can run alongside Phase 2.
     schema=identity query parameter`, no `DATABASE_PREFLIGHT` line (no `prisma` call), nothing
     leaked. The local Compose DB already had a `public._prisma_migrations` from earlier local runs;
     the set of `_prisma_migrations` tables was the same before and after
-- [ ] T033 [US5] Commit, push `feat/ipx-9499-svc-identity-declare` and open the PR on
+- [x] T033 [US5] Commit, push `feat/ipx-9499-svc-identity-declare` and open the PR on
   `ipxos-ai/ipx-cd`, titled "feat(dev): declare svc-identity (disabled), secrets, migrate Job and
   AUDIT policy (IPX-9499)". The body has the render diff summary, the T032 results, the gate
   evidence from T025, and "Refs IPX-9499"
+  - 2026-12-09: pushed (rebased on origin/main `b536c1a7`, re-rendered with the same result) and
+    opened as ipxos-ai/ipx-cd#2723
 - [ ] T034 [US5] HELD Merge change 1 after the developer approves (T025 must be done). Then
   quickstart §4: Argo `dev-ipxosai` Synced/Healthy, the `svc-identity-secrets` keys are exactly the
   three, and no other app changed health (SC-006)
