@@ -238,7 +238,7 @@ This phase can run alongside Phase 2.
 - [x] T026 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `infisicalSecrets`, add
   `infisical-svc-identity` with `secretsPath: /svc-identity`, `envSlug: dev` and
   `k8sSecretName: svc-identity-secrets`, placed after `infisical-svc-crm-factory`
-- [ ] T027 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `services`, add
+- [x] T027 [US5] In `ipx-cd/dev-ipxosai-services/values-dev.yaml` under `services`, add
   `svc-identity` exactly as in contracts/ipx-cd-values.md:
   - `enabled: false`, with a comment citing IPX-9499 and ADR-0002 decision 1;
   - `image.repository: svc-identity` and `image.tag: "<tag from T016>"`;
@@ -271,6 +271,11 @@ This phase can run alongside Phase 2.
     The workload render adds only `InfisicalSecret/infisical-svc-identity` and
     `AuthorizationPolicy/svc-identity-ingress`; the ops chain is unchanged. T027 stays open until the
     placeholder `image.tag: "TBD-IPX-12004"` is replaced with the T016 tag, which must happen before push
+  - 2026-12-09: tag pinned to `2527751` (ipx-cd `ff216caf`); branch rebased on origin/main
+    `6b672dc6` (commits now `24d7021d`, `044bfd30`, `69c55bd7`, `ff216caf`). T031 render against
+    `6b672dc6`: workload adds only `InfisicalSecret/infisical-svc-identity` and
+    `AuthorizationPolicy/svc-identity-ingress`, no svc-identity Deployment, VirtualService, Gateway
+    or HTTPRoute; ops chain unchanged; tag present in GHCR
 - [x] T030 [P] [US5] In `ipx-cd/docs/services/svc-identity.md`, update these sections:
   - §4: image `<tag>`, which includes IPX-12004;
   - §5: the `web-ipx-ops` principal, AUDIT, added by this change;
@@ -281,11 +286,11 @@ This phase can run alongside Phase 2.
     no separate ipx-cd doc PR
 
   Set "Last LLD review" to 2026-12-02 and name the developer as owner in §1
-- [ ] T031 [US5] Render and diff both chains (quickstart §3). Workload: exactly
+- [x] T031 [US5] Render and diff both chains (quickstart §3). Workload: exactly
   `+InfisicalSecret/infisical-svc-identity` and `+AuthorizationPolicy/svc-identity-ingress`, with no
   Deployment. Ops: no change. Confirm that `<tag>` exists in GHCR. Confirm that no `VirtualService`, `Gateway`
   or `HTTPRoute` for svc-identity is rendered (FR-002). Any other difference blocks the PR
-- [ ] T032 [US5] Local refusal checks (FR-005, FR-007, SC-007), following quickstart §2:
+- [x] T032 [US5] Local refusal checks (FR-005, FR-007, SC-007), following quickstart §2:
   - run the `<tag>` image twice, once without `DATABASE_URL` and once without `IDENTITY_ISSUER`.
     Expect a non-zero exit, the key named and no value printed;
   - run the rendered `job-migrate-identity` script in the image against the svc-identity Compose
@@ -296,6 +301,15 @@ This phase can run alongside Phase 2.
   - Rehearsed 2026-12-04 on an image built locally from svc-identity `f4692ee`: every refusal exits 1
     naming the key and printing no value; the Job guard refuses all three URLs before any `prisma`
     call and creates no `_prisma_migrations`. Rerun on the published tag before T033
+  - Rerun 2026-12-09 on the published `ghcr.io/ipxos-ai/svc-identity:2527751` (amd64 only; run
+    under `--platform linux/amd64`). No `DATABASE_URL`: exit 1, `ConfigError: … DATABASE_URL is
+    missing or invalid [DATABASE_URL]`. No `IDENTITY_ISSUER`: exit 1, `… IDENTITY_ISSUER is missing
+    or invalid [IDENTITY_ISSUER]`, no password or host in the output. The rendered
+    `job-migrate-identity` script (image `2527751`) with `?schema=public`, no schema, and
+    `?schema=identity&schema=identity`: each exit 1 with `DATABASE_URL must contain exactly one
+    schema=identity query parameter`, no `DATABASE_PREFLIGHT` line (no `prisma` call), nothing
+    leaked. The local Compose DB already had a `public._prisma_migrations` from earlier local runs;
+    the set of `_prisma_migrations` tables was the same before and after
 - [ ] T033 [US5] Commit, push `feat/ipx-9499-svc-identity-declare` and open the PR on
   `ipxos-ai/ipx-cd`, titled "feat(dev): declare svc-identity (disabled), secrets, migrate Job and
   AUDIT policy (IPX-9499)". The body has the render diff summary, the T032 results, the gate
