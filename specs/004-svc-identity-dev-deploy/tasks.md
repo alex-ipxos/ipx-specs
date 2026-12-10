@@ -411,12 +411,14 @@ This phase can run alongside Phase 2.
 **Independent test**: quickstart §6. A `201` then a `200` with the same `userId`, from the
 `web-ipx-ops` pod.
 
-- [ ] T040 [US2] On a fresh branch `feat/ipx-9499-svc-identity-enable`, set
+- [x] T040 [US2] On a fresh branch `feat/ipx-9499-svc-identity-enable`, set
   `services.svc-identity.enabled: true` in `ipx-cd/dev-ipxosai-services/values-dev.yaml`. Keep the
   stanza comment durable (what gates enabling, not when it happened, per ipx-cd `CLAUDE.md`); the
   enable evidence goes in the PR body and on IPX-9499. Re-check that `<tag>` is
   unchanged and still in GHCR
-- [ ] T041 [P] [US2] Bring `ipx-cd/docs/services/svc-identity.md` to the deployed state:
+  - 2026-12-10: branch from origin/main; only `enabled: false` -> `true` in the stanza (comment
+    unchanged, already durable). `2527751` is in GHCR (also `latest`/`main`)
+- [x] T041 [P] [US2] Bring `ipx-cd/docs/services/svc-identity.md` to the deployed state:
   - §1: environments are dev (deployed);
   - §7.3: the migration ran as `<runId>`;
   - §10: probes as deployed;
@@ -426,12 +428,16 @@ This phase can run alongside Phase 2.
     stay; image rollback only to a schema-compatible tag, otherwise switch off);
   - Appendix B: remove the resolved owner, Sentry and deployment items, and keep golden signals
     (§11.2) and the security reviewer open.
-- [ ] T042 [US2] Render and diff the workload chain. The only additions are `Deployment`, `Service`
+  - 2026-12-10: done, plus the interim `carrier_insure_owner` credential in §7.1, §8.2 and new
+    Appendix B11; B10 removed, B7 is the security reviewer only, B2 is metrics only
+- [x] T042 [US2] Render and diff the workload chain. The only additions are `Deployment`, `Service`
   and `ServiceAccount` `svc-identity` (plus any PodDisruptionBudget or ServiceMonitor the chart
   defaults emit for it, which must be named `svc-identity`). Confirm that readiness is `/ready` and
   liveness `/health` in the rendered Deployment (Done-when 7), and that no `VirtualService`,
   `Gateway` or `HTTPRoute` for svc-identity is rendered (FR-002). Open the change 3 PR, titled
   "feat(dev): enable svc-identity (IPX-9499)"
+  - 2026-12-10: render adds exactly `Deployment`, `Service`, `ServiceAccount` `svc-identity`;
+    nothing else changed; probes `/ready` and `/health`; no routing. Opened as ipxos-ai/ipx-cd#2759
 - [ ] T043 [US2] HELD LIVE Merge change 3 after the developer approves. Then quickstart §6: the pod
   is `1/1` Ready, Argo `dev-ipxosai` is Synced/Healthy, `/ready` returns 200 from the `web-ipx-ops`
   pod, and no other app changed health (SC-006). FR-013: in the Sentry project `svc-identity`, check
