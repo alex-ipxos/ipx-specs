@@ -447,6 +447,9 @@ This phase can run alongside Phase 2.
   (`node -e "import('@sentry/node').then(S=>{S.init({dsn:process.env.SENTRY_DSN,environment:'ipx-dev'});S.captureMessage('svc-identity dev deploy check');return S.flush(5000)})"`),
   and record the event ID on IPX-9499. This proves the DSN and network path. The environment tag
   that the service itself sets is proven by IPX-12004's unit test
+  - 2026-12-10: developer approved and merged ipx-cd#2759 as `2be04ca0` (16:56 UTC; all checks green,
+    Helm validation included). Runs on the interim `carrier_insure_owner` credential (T020).
+    Post-merge checks pending
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
