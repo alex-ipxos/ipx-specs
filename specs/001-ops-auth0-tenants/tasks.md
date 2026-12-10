@@ -145,6 +145,12 @@ owner creates them in AU. For now the setup is rehearsed on the tenant you were 
   IPX-9498: if they are not fixed yet, hold this task rather than invent names. Then quickstart
   step 7: four issuer values byte-equal, `/svc-identity` has no client credentials (FR-008 to
   FR-010, SC-005)
+  - Dev half for svc-identity (spec 004 T022, 2026-12-09/10): `IDENTITY_ISSUER` and
+    `IDENTITY_AUDIENCE` written to Infisical `/svc-identity` (dev), no client credentials. They were
+    first stored under swapped keys; the svc-identity pod refused to start, and the developer swapped
+    them back on 2026-12-10. svc-identity now runs in dev with issuer
+    `https://ipx-platform-dev.jp.auth0.com/` and audience `svc-identity`. Staging, the ipx-ops
+    variables (IPX-9500) and the byte-equal check across the four issuer values are still open
 
 ## Phase 5: Verification and record
 

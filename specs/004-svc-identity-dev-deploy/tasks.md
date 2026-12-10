@@ -490,33 +490,70 @@ dev).
   ztunnel DaemonSet logs in `istio-system`, or the Envoy access log of the svc-identity pod. Check
   that `kubectl -n dev-ipxosai get authorizationpolicy svc-identity-ingress -o yaml` shows
   `action: AUDIT` and the single `web-ipx-ops` principal
+  - Deferred 2026-12-10: the policy content (AUDIT, the single `web-ipx-ops` principal) is proved
+    only in the render (T029, T031), not live. Follow-up 3 below
 - [ ] T046 [US4] After T044's smoke calls, search the chosen log for svc-identity entries in the
   last 15 minutes. Expect no AUDIT denial whose source is `sa/web-ipx-ops`. If there is one, the
   principal is wrong: fix it in a new ipx-cd PR before anything else
+  - Deferred 2026-12-10 (developer decision): needs dev-cluster log or kubectl access, which nobody
+    on this task has. Follow-up 3 below
 - [ ] T047 [US4] From one other workload (`kubectl -n dev-ipxosai exec deploy/svc-ref -- node -e
   "fetch('http://svc-identity:4024/v1/users/me',{method:'POST'}).then(r=>console.log(r.status))"`),
   expect `401`, and exactly one AUDIT denial naming `cluster.local/ns/dev-ipxosai/sa/svc-ref`.
   Record both on IPX-9499 and comment on IPX-10628 that the audit window has started
+  - Deferred 2026-12-10 (developer decision): needs dev-cluster log or kubectl access, which nobody
+    on this task has. Follow-up 3 below
 
 ---
 
 ## Phase 8: Polish and close-out (US5 and cross-cutting)
 
-- [ ] T048 [US5] Rollback dry run on paper. Walk LLD §17 against the merged commits: name the enable
+- [x] T048 [US5] Rollback dry run on paper. Walk LLD §17 against the merged commits: name the enable
   commit to revert, and confirm the revert render removes only the `Deployment`, `Service` and
   `ServiceAccount` `svc-identity`. Record this on IPX-9499 (Done-when 10). Nothing is reverted
-- [ ] T049 [P] Confirm `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml` on `origin/main` has
+  - 2026-12-10: the enable commit is ipx-cd `2be04ca0` (#2759). `git revert --no-commit 2be04ca0` on
+    origin/main applies cleanly; its workload render removes exactly `Deployment`, `Service` and
+    `ServiceAccount` `svc-identity`, adds and changes nothing. That revert also reverts the LLD;
+    switching off by `enabled: false` alone keeps it. Nothing was reverted. Linear record goes with T051
+- [x] T049 [P] Confirm `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml` on `origin/main` has
   no `job-migrate-identity` with `enabled: true`, and that Argo shows no leftover Job
-- [ ] T050 [P] Update the spec 001 tasks file (`specs/001-ops-auth0-tenants/tasks.md`) for the dev
+  - 2026-12-10: on origin/main both `job-migrate-identity` (`20261210-9499`) and
+    `job-inspect-identity-role` (`20261210-9499b`) are `enabled: false`, in the catalog and the run
+    overlay. Argo: the developer saw the migrate Job pruned (T039); the inspect Job's prune after
+    #2758 was not looked at
+- [x] T050 [P] Update the spec 001 tasks file (`specs/001-ops-auth0-tenants/tasks.md`) for the dev
   tasks completed in T017 and T022, and `specs/004-svc-identity-dev-deploy/tasks.md` for this
   feature. Write `specs/004-svc-identity-dev-deploy/README.md` summarising what was delivered,
   in the style of `specs/002-svc-identity/README.md`
+  - 2026-12-10: spec 001 T006–T012 stay open (they close after the Workspace-route swap); spec 001
+    T014 has a note for the svc-identity dev half. This file is up to date. README.md written
 - [ ] T051 HELD Post the close-out comment on IPX-9499 mapping each Done-when item (1–10) to its
   evidence task. Move IPX-9499 through the governance turns that own its state. Comment on IPX-9500
   that dev svc-identity is live at `http://svc-identity:4024`, and on IPX-10629 (staging) with
   pointers to this spec's contracts
-- [ ] T052 HELD Push `004-svc-identity-dev-deploy` in ipx-specs (over HTTPS, using the alex-ipxos
+- [x] T052 HELD Push `004-svc-identity-dev-deploy` in ipx-specs (over HTTPS, using the alex-ipxos
   gh token) and open the spec PR
+  - 2026-12-10: pushed and spec PR opened (see the PR on alex-ipxos/ipx-specs)
+
+---
+
+## Follow-ups (recorded 2026-12-10, developer decision)
+
+The spec closes with these open. Each one names the task that it closes.
+
+1. **Database role swap (T020, T023; LLD Appendix B11).** A Postgres superuser runs
+   `handoff/svc-identity-app-role.sql`, then the developer switches `DATABASE_URL` in Infisical
+   `/svc-identity` to `svc_identity_app`. The pod picks it up on restart. Then re-arm
+   `job-inspect-identity-role` with a new runId in `values-dev-ops-run.yaml`. Expect
+   `result=pass fails=0`, then disarm.
+2. **Smoke sign-in (T044, rest of T043).** Waits for IPX-9500 in dev. The first Ops Portal sign-in
+   must give `201` and the second `200` with the same `userId`. Read `responseTime` from the
+   svc-identity logs in Argo, and check Sentry under `ipx-dev`.
+3. **AUDIT checks (T045–T047).** Someone with dev-cluster log access confirms the mesh mode and the
+   live policy, that `sa/web-ipx-ops` is never denied, and that one call from `svc-ref` gives `401`
+   plus one AUDIT denial. Comment on IPX-10628.
+4. **Workspace sign-in route (T017).** Platform adds the Google redirect URI; then the swap in spec
+   001's T006 notes.
 
 ---
 

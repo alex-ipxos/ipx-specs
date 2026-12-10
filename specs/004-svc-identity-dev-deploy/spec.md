@@ -5,7 +5,7 @@ a branch in `ipxos-ai/ipx-cd`)
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Delivered to dev 2026-12-10, with follow-ups (tasks.md, "Follow-ups")
 
 **Input**: User description: "I am taking over from Graeme, so let's work on the spec for this one":
 IPX-9499, deploy svc-identity to dev, taken over from Graeme Kelly with its agreed scope and design.
