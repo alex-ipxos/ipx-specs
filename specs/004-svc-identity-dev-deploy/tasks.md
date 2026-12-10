@@ -373,11 +373,11 @@ This phase can run alongside Phase 2.
   keeping the runId. Record the result (runId, exit 0, Argo Healthy at <sha>) on IPX-9499 and in the
   PR body, not as a values comment (ipx-cd `CLAUDE.md`). Render the ops chain: the Job is gone. Open the PR
   - 2026-12-10: render 1 Job -> 0; opened as ipxos-ai/ipx-cd#2754 with the run result in the body
-- [ ] T039 [US3] HELD Merge change 2b after the developer approves. Confirm in Argo that no
+- [x] T039 [US3] HELD Merge change 2b after the developer approves. Confirm in Argo that no
   `job-migrate-identity-*` Job remains
   - 2026-12-10: developer approved; ipx-cd#2754 squash-merged as `43b7256b` (16:18 UTC, CI green, 0
-    unresolved threads). `job-migrate-identity` is `enabled: false` on main. Still to confirm in
-    Argo `dev-ipxosai-ops`: no `job-migrate-identity-*` Job left after the prune
+    unresolved threads). `job-migrate-identity` is `enabled: false` on main. Developer confirmed in
+    Argo `dev-ipxosai-ops` after sync: no `job-migrate-identity-*` Job remains
 
 **Checkpoint**: the schema is in place and nothing is armed.
 
