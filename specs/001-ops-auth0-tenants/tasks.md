@@ -80,6 +80,45 @@ owner creates them in AU. For now the setup is rehearsed on the tenant you were 
 - [ ] T006 [US1] MANUAL. Runbook steps 1 to 4: tenant in AU, Enable Application Connections off,
   Google OAuth client and Workspace connection (enabled for no app), database sign-ups disabled,
   `google-oauth2` off, `svc-identity` API, ipx-ops application with **no** connection enabled
+  - Dev tenant is `ipx-platform-dev` in jp-1 (2026-12-04 decision, spec 004 prerequisites P1), not
+    `ipxos-dev` in AU. 2026-12-09: tenant exists; discovery issuer `https://ipx-platform-dev.jp.auth0.com/`;
+    no custom domain, no applications, no `svc-identity` API, no Login Actions. Session lifetimes
+    (defaults kept): Idle 4320 min / Maximum 10080 min, persistent
+  - Google Cloud prerequisite done by platform (Terraform stage 8-auth), not as the runbook names it:
+    project `ipx-shrd-auth-uufh4w` under the ipxos.ai org, Admin SDK API on, consent screen Internal
+    with `auth0.com` authorised. The OAuth client credentials are in Infisical project IPX-Auth,
+    `/google-oauth` (dev, staging, prod: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`);
+    `/auth0` is offered for Auth0 secrets (reconcile with runbook step 8 before writing).
+  - **Blocker for T009–T012 (2026-12-09)**: the only OAuth client, "IPXOS AI" (Web application,
+    created 2026-12-04), has no authorised JavaScript origins and no redirect URIs, and the
+    developer has read-only access. Asked the platform team to add, in Terraform stage 8-auth,
+    origin `https://ipx-platform-dev.jp.auth0.com` and redirect URI
+    `https://ipx-platform-dev.jp.auth0.com/login/callback`. It looks like one client shared across
+    environments (deviates from the runbook's one client per tenant). Steps 2–6 can proceed meanwhile
+  - **Interim workaround (developer decision, 2026-12-09)**: the developer has no access to the
+    platform Terraform, so `ipx-platform-dev` runs on the sandbox route until platform adds the URIs:
+    `google-oauth2` on Auth0 developer keys, enabled for ipx-ops only (deviates from FR-004), and
+    `auth0/sandbox-restrict-to-ipxos-email.cjs` as the only Login Action (deviates from FR-014).
+    Issuer and audience are unchanged. T006–T012 are **not** done on the workaround; they close
+    only after the swap. **Swap, required once platform adds the URIs**: create the Workspace
+    connection from Infisical IPX-Auth `/google-oauth` (dev); deploy and bind
+    `restrict-to-ipxos-domain.cjs` in place of the sandbox Action and diff it (step 6); enable the
+    Workspace connection for ipx-ops and disable `google-oauth2`; delete svc-identity
+    `platform_user` rows whose provider subject is `google-oauth2|…` (a new subject on the swap
+    means a new platform user, TRU.IAM.R66); rerun T010–T012. Request to platform:
+    https://claude.ai/artifact/9Qgj6qTKvY9TPcjZmv6xWU
+  - **Interim route set up and checked (2026-12-09)**: Database sign-ups disabled; `svc-identity`
+    API (RS256, RBAC/permissions/offline access off); the auto-created "svc-identity (Test
+    Application)" deleted; ipx-ops Regular Web App with the two dev callbacks, authorised on the API
+    for User-delegated Access only (no permissions; Client and Anonymous Access off: newer tenants
+    refuse the authorize request without it, now runbook step 4); sandbox Action deployed and bound
+    as the only post-login Action, deployed code identical to the repo file (1099 bytes, step 6);
+    `google-oauth2` (Auth0 dev keys) enabled for ipx-ops only. Probes: ipxos.ai account gets a
+    `code`, personal account gets `access_denied`; the unregistered `redirect_uri` and
+    `dbconnections/signup` probes were reported done (outcomes not recorded). Token check
+    (`repos/token-check-ipx-platform-dev.sh`): `alg` RS256, `iss` = discovery issuer, `aud` =
+    [`svc-identity`, `…/userinfo`], claims `aud azp exp iat iss scope sub` only. Still not T006–T012:
+    they close after the swap
 - [ ] T007 [US2] MANUAL. Runbook step 5: create, deploy and bind `Restrict to ipxos.ai` as the only
   Login-flow Action
 - [ ] T008 [US2] MANUAL. Runbook step 6: the deployed-code diff prints nothing (failure mode 13)
@@ -106,6 +145,12 @@ owner creates them in AU. For now the setup is rehearsed on the tenant you were 
   IPX-9498: if they are not fixed yet, hold this task rather than invent names. Then quickstart
   step 7: four issuer values byte-equal, `/svc-identity` has no client credentials (FR-008 to
   FR-010, SC-005)
+  - Dev half for svc-identity (spec 004 T022, 2026-12-09/10): `IDENTITY_ISSUER` and
+    `IDENTITY_AUDIENCE` written to Infisical `/svc-identity` (dev), no client credentials. They were
+    first stored under swapped keys; the svc-identity pod refused to start, and the developer swapped
+    them back on 2026-12-10. svc-identity now runs in dev with issuer
+    `https://ipx-platform-dev.jp.auth0.com/` and audience `svc-identity`. Staging, the ipx-ops
+    variables (IPX-9500) and the byte-equal check across the four issuer values are still open
 
 ## Phase 5: Verification and record
 
