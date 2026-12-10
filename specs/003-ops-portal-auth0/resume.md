@@ -15,6 +15,10 @@ When the work below is done, update this file or delete it. It is a pointer, not
   before enforce (T044 note).
 - **Approved to go ahead** with the live Auth0 steps: T045, T058, T059 (interim), then T060.
   No Auth0 CLI on the workstation; the developer does them in the dashboard.
+- **Paused 2026-12-10 by the developer, before any live step.** Nothing has been created in
+  Auth0 or Infisical yet. Resume with T045, T058 and T059 (interim) in the `ipx-platform-dev`
+  dashboard, following auth0-application-setup.md steps 1–6 with host `ops-auth0.ipxos.dev`;
+  then T060 (the agent gives the key list; the client id and secret are never pasted to the agent).
 - **Likely needed before T063**: rebase ipx-cd#2405 and the code PR ipx#4687 (T064 refresh), then
   T065 on the new SHA.
 
