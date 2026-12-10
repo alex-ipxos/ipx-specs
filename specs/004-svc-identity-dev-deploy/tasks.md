@@ -366,8 +366,8 @@ This phase can run alongside Phase 2.
   - 2026-12-10: developer approved; ipx-cd#2752 squash-merged as `27cb1cdd` (16:06 UTC, CI green,
     0 unresolved threads). Job log (developer, from Argo `dev-ipxosai-ops`): preflight ok, schema
     `identity` on `devcore-ipxosai-postgresql` db `carrier_insure`, `20261105090000_init_platform_user_identity_link`
-    applied. Still open: the Job `Succeeded` status seen in Argo, and the `_prisma_migrations` row
-    check as `svc_identity_app` (needs DB access, like T020)
+    applied. Developer confirmed the Job `Succeeded` in Argo. Still open: the `_prisma_migrations`
+    row check as `svc_identity_app` (needs DB access, like T020)
 - [x] T038 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-disarm`, set
   `job-migrate-identity.enabled: false` in `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`,
   keeping the runId. Record the result (runId, exit 0, Argo Healthy at <sha>) on IPX-9499 and in the
