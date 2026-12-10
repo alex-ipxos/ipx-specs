@@ -460,13 +460,19 @@ This phase can run alongside Phase 2.
     back and wait for resync (the developer cannot delete or restart pods; the CrashLoopBackOff
     restart picked up the fixed Secret). Pod `svc-identity-7b58f7b877-j8989` logged
     `svc-identity started` (port 4024, environment development) and kubelet `GET /ready` 200 (585 ms).
-    Still to do: Argo Healthy and SC-006, `/ready` from `web-ipx-ops`, Sentry environment
+    Argo: the Deployment went Healthy (green) after the rollout status caught up; the ReplicaSet is
+    Healthy with 1 pod. Still to do: `/ready` from `web-ipx-ops` (no kubectl; covered by the IPX-9500
+    sign-in, see T044), the Sentry environment check, and SC-006 for the other apps
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
   Expect `201 created:true` in under 3.5 s, then `200` with the same `userId` and `created:false` in
   under 0.5 s. Record the status codes, timings and the `userId` (a platform ID, which may be
   logged) on IPX-9499
+  - Deferred 2026-12-10 (developer decision): no kubectl, so no exec into `web-ipx-ops`. The smoke
+    runs end to end through the dev Ops Portal sign-in once IPX-9500 is deployed in dev: the first
+    sign-in must create the platform user (`201`), the second must find it (`200`, same `userId`).
+    The two latency targets are read from the svc-identity request logs in Argo (`responseTime`)
 
 **Checkpoint**: MVP. ipx-ops in dev can resolve an operator to a platform user (unblocks IPX-9500 in
 dev).
