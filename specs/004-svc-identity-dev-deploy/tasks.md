@@ -533,7 +533,7 @@ dev).
   pointers to this spec's contracts
 - [x] T052 HELD Push `004-svc-identity-dev-deploy` in ipx-specs (over HTTPS, using the alex-ipxos
   gh token) and open the spec PR
-  - 2026-12-10: pushed and spec PR opened (see the PR on alex-ipxos/ipx-specs)
+  - 2026-12-10: pushed (`4e1f062`) and opened as alex-ipxos/ipx-specs#2
 
 ---
 
