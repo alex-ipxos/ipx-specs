@@ -449,7 +449,10 @@ This phase can run alongside Phase 2.
   that the service itself sets is proven by IPX-12004's unit test
   - 2026-12-10: developer approved and merged ipx-cd#2759 as `2be04ca0` (16:56 UTC; all checks green,
     Helm validation included). Runs on the interim `carrier_insure_owner` credential (T020).
-    Post-merge checks pending
+    Post-merge: the pod crash-loops at boot with `ConfigError: IDENTITY_ISSUER is missing or invalid`.
+    `DATABASE_URL` passed, so the Secret syncs; the schema step rejects only a missing, empty,
+    quoted or slash-less issuer (checked against the `2527751` validator; whitespace passes it). P3's
+    issuer check (T023) was by eye, never byte-exact
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
