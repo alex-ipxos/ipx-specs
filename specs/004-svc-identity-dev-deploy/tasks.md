@@ -236,6 +236,8 @@ This phase can run alongside Phase 2.
   - 2026-12-10 correction: the T020 inspect Job shows the synced `DATABASE_URL` user is
     `carrier_insure_owner`, not `svc_identity_app` as noted above. P3 fails until the URL is replaced
     (interim, see T020 and contracts/prerequisites.md P2)
+  - 2026-12-10 correction: the T022 values were stored under swapped keys (see T043); the by-eye
+    check read the values but not which key held each
 - [x] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
   - 2026-12-09: the developer confirmed the project exists; its DSN is already in ipx-cd
@@ -453,6 +455,9 @@ This phase can run alongside Phase 2.
     `DATABASE_URL` passed, so the Secret syncs; the schema step rejects only a missing, empty,
     quoted or slash-less issuer (checked against the `2527751` validator; whitespace passes it). P3's
     issuer check (T023) was by eye, never byte-exact
+  - Cause (developer, Infisical UI): `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` values were swapped in
+    `/svc-identity` dev (issuer held `svc-identity`, audience held the issuer URL). Fix: swap them
+    back, wait for resync, delete the svc-identity pod
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
