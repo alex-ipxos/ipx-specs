@@ -321,9 +321,14 @@ This phase can run alongside Phase 2.
     opened as ipxos-ai/ipx-cd#2723
   - First CI run failed `Helm validation` (`check-no-comments.sh`: the ops Job values allow no `#`;
     the `job-migrate-identity` comment). Fixed in `15c59ddb`; all checks green at that head
-- [ ] T034 [US5] HELD Merge change 1 after the developer approves (T025 must be done). Then
+- [x] T034 [US5] HELD Merge change 1 after the developer approves (T025 must be done). Then
   quickstart §4: Argo `dev-ipxosai` Synced/Healthy, the `svc-identity-secrets` keys are exactly the
   three, and no other app changed health (SC-006)
+  - 2026-12-10: developer approved; ipx-cd#2723 squash-merged as `aa4bbade` (15:40 UTC, gate: 0
+    unresolved threads, checks green at `15c59ddb`). Developer-checked in Argo: `dev-ipxosai`
+    already on a later commit, `svc-identity-secrets` exists, no svc-identity Deployment. Not
+    separately confirmed: the exact three-key list (proved for real at pod start, T043) and SC-006
+    health of other apps
 
 **Checkpoint**: the secret is synced and the Job is catalogued. Nothing is running yet.
 
@@ -336,14 +341,19 @@ This phase can run alongside Phase 2.
 **Independent test**: quickstart §5. Exactly one finished row,
 `20261105090000_init_platform_user_identity_link`, and no Job left behind.
 
-- [ ] T035 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-arm` from `origin/main`,
+- [x] T035 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-arm` from `origin/main`,
   add to `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`:
   `job-migrate-identity: {enabled: true, runId: "<YYYYMMDD>-9499"}`, with no history comment
   (ipx-cd `CLAUDE.md`: comments stay durable; the run record goes on IPX-9499 and in the PR). Leave every other entry unchanged. Render the ops chain: it
   shows exactly one `+Job/job-migrate-identity-<runId>`, and no other Job is enabled. The values
   must not set `services.svc-identity.enabled: true`
-- [ ] T036 [US3] Open the change 2a PR, titled "chore(dev-ops): run job-migrate-identity <runId>
+  - 2026-12-10: runId `20261210-9499`, branch from origin/main `4da585ea`. Render: origin/main 0
+    Jobs; branch adds only `Job/job-migrate-identity-20261210-9499` (image `2527751`, env from
+    `svc-identity-secrets`); no svc-identity Deployment
+- [x] T036 [US3] Open the change 2a PR, titled "chore(dev-ops): run job-migrate-identity <runId>
   (IPX-9499)", with the render evidence
+  - 2026-12-10: opened as ipxos-ai/ipx-cd#2752, titled "ops(dev): arm job-migrate-identity run
+    20261210-9499 (IPX-9499)" to match ipx-cd's arm/disarm PR convention (#2749, #2750)
 - [ ] T037 [US3] HELD LIVE Merge change 2a after the developer approves. Then sync `dev-ipxosai-ops`
   and follow quickstart §5:
   - the log shows `DATABASE_PREFLIGHT connectivity=ok schema=identity`, the migration applied and
