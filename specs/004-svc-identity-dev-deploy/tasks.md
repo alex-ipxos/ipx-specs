@@ -201,6 +201,11 @@ This phase can run alongside Phase 2.
     other schemas). `svc_identity_app` itself is still untested. Disarm PR: ipxos-ai/ipx-cd#2758.
     **Blocks T043.** The migration ran as `carrier_insure_owner`
     too, so the `identity` objects are owned by it
+  - 2026-12-10 (developer decision): interim credential, like T017's sign-in route
+    (contracts/prerequisites.md P2). Argo has no pod terminal, so a Postgres superuser runs
+    `handoff/svc-identity-app-role.sql` (tested on local PG16: idempotent, refuses non-superusers,
+    the role check passes afterwards), then Infisical is switched and the Job re-run. T043 may go
+    ahead on `carrier_insure_owner` with the developer's approval; T020 closes only after the swap
 - [x] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
   project, environment `dev`, with `DATABASE_URL` in the form
   `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
@@ -229,6 +234,7 @@ This phase can run alongside Phase 2.
     for real by quickstart §4 and the pod start) and the Linear records
   - 2026-12-10 correction: the T020 inspect Job shows the synced `DATABASE_URL` user is
     `carrier_insure_owner`, not `svc_identity_app` as noted above. P3 fails until the URL is replaced
+    (interim, see T020 and contracts/prerequisites.md P2)
 - [x] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
   - 2026-12-09: the developer confirmed the project exists; its DSN is already in ipx-cd

@@ -56,6 +56,17 @@ Match the factory roles' grants if they differ, for example if `public` has been
   sibling schema present (`\dn`).
 - `CREATE TABLE public.__probe(x int);` fails.
 
+**Interim database credential (2026-12-10, developer decision)**: the T020 inspect Job (run
+`20261210-9499b`) found that `/svc-identity`'s `DATABASE_URL` connects as the shared
+`carrier_insure_owner`, which has USAGE and CREATE on every schema, and that the migration ran as it,
+so it owns the `identity` objects. Nobody on this task can reach the database (no kubectl, and Argo
+has no terminal), so dev runs on `carrier_insure_owner` until a Postgres superuser runs
+[`handoff/svc-identity-app-role.sql`](../handoff/svc-identity-app-role.sql). That script moves every
+`identity` object to `svc_identity_app` and sets its password. Then `DATABASE_URL` in Infisical is
+switched to `svc_identity_app`, svc-identity is restarted, and `job-inspect-identity-role` is re-run
+with a new runId; it must report `result=pass fails=0`. The script header has the exact order. Until
+then P2 and P3 are not met, and T020 and T023 stay open.
+
 ## P3. Infisical `/svc-identity` (dev) (IPX-10627 item 1)
 
 Create the folder `/svc-identity` in the shared project, environment `dev`, with:
