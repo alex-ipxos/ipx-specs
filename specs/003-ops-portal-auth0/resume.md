@@ -3,7 +3,21 @@
 Read this first in a new session, then [tasks.md](./tasks.md) and [runbook.md](./runbook.md).
 When the work below is done, update this file or delete it. It is a pointer, not a status ledger.
 
-## Where things stand
+## Update 2026-12-10 (read before the rest; the sections below are from 2026-11-26)
+
+- **Tenant**: `ipx-platform-dev` (jp-1), issuer `https://ipx-platform-dev.jp.auth0.com/`, replaces
+  every `ipxos-dev` / `ipxos-dev.au.auth0.com` below. It has the `svc-identity` API and the IPX-9497
+  `ipx-ops` app. No Workspace connection yet: interim `google-oauth2` route with the sandbox Action
+  (spec 001 T006 notes). **Developer decision 2026-12-10: `ipx-ops-auth0` uses the same interim
+  route** (auth0-application-setup.md, "Current dev tenant and interim route"; T059 note).
+- **IPX-9499 is no longer a blocker**: svc-identity is live in dev at `http://svc-identity:4024`
+  (spec 004, merged into ipx-specs `main`). Its mesh policy needs the `web-ipx-ops-auth0` principal
+  before enforce (T044 note).
+- **Approved to go ahead** with the live Auth0 steps: T045, T058, T059 (interim), then T060.
+  No Auth0 CLI on the workstation; the developer does them in the dashboard.
+- **Likely needed before T063**: rebase ipx-cd#2405 and the code PR ipx#4687 (T064 refresh), then
+  T065 on the new SHA.
+
 
 | Piece | State |
 |---|---|

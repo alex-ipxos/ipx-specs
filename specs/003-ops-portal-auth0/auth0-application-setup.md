@@ -10,7 +10,30 @@ callback on one application would share one client secret and one set of tenant-
 **Held.** Every step that changes a live tenant or Infisical waits until the developer approves
 deployment (plan.md → Delivery constraints). Until then this page is the plan.
 
-## Prerequisites
+## Current dev tenant and interim route (2026-12-10, developer decision)
+
+Where this page says `ipxos-dev` / `https://ipxos-dev.au.auth0.com/`, read the tenant that exists:
+
+- **Tenant** `ipx-platform-dev` in jp-1, issuer **`https://ipx-platform-dev.jp.auth0.com/`**
+  (spec 001 T006 notes; spec 004 prerequisites P1). It already has the `svc-identity` API and the
+  IPX-9497 `ipx-ops` application (callbacks on `ops.ipxos.dev`, for the later switch of the
+  current portal). `ipx-ops-auth0` is still a separate application, as decided in R8.
+- **No Workspace connection yet.** Platform has not added the Google redirect URI, so the tenant
+  runs IPX-9497's interim route: the `google-oauth2` social connection on Auth0 developer keys,
+  and `auth0/sandbox-restrict-to-ipxos-email.cjs` (spec 001) as the only post-login Action, which
+  refuses any account whose verified email is not `@ipxos.ai`. The developer decided on
+  2026-12-10 that `ipx-ops-auth0` uses the same route. So, until the swap:
+  - step 6 enables **`google-oauth2`** for `ipx-ops-auth0`, and nothing else;
+  - step 7 expects connection `google-oauth2` in the logs, and a refusal by the sandbox Action;
+  - the Prerequisites rows for the Workspace connection and `Restrict to ipxos.ai` are met by
+    their interim stand-ins.
+- **Swap.** When spec 001 swaps `ipx-ops` to the Workspace connection, do the same for
+  `ipx-ops-auth0` in the same change: enable the Workspace connection, disable `google-oauth2`.
+  The new provider subject means a new platform user for every operator who signed in before
+  (TRU.IAM.R66); spec 001's swap already deletes the `google-oauth2|…` rows in svc-identity.
+- The "Enable Application Connections" flag on `ipx-platform-dev` was not recorded. Step 5 checks
+  it: a new application must start with no connection enabled.
+
 
 | Needed | From | Check |
 |---|---|---|
