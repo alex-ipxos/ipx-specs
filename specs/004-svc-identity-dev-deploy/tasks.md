@@ -375,6 +375,9 @@ This phase can run alongside Phase 2.
   - 2026-12-10: render 1 Job -> 0; opened as ipxos-ai/ipx-cd#2754 with the run result in the body
 - [ ] T039 [US3] HELD Merge change 2b after the developer approves. Confirm in Argo that no
   `job-migrate-identity-*` Job remains
+  - 2026-12-10: developer approved; ipx-cd#2754 squash-merged as `43b7256b` (16:18 UTC, CI green, 0
+    unresolved threads). `job-migrate-identity` is `enabled: false` on main. Still to confirm in
+    Argo `dev-ipxosai-ops`: no `job-migrate-identity-*` Job left after the prune
 
 **Checkpoint**: the schema is in place and nothing is armed.
 
