@@ -195,6 +195,12 @@ This phase can run alongside Phase 2.
     `svc-identity-secrets`), same checks plus no role attributes, no readable `public` tables and
     T037's `_prisma_migrations` row. Tested on local Postgres 16 (pass case exit 0; over-granted
     case 3 FAIL, exit 1). Catalog + arm `20261210-9499b`: ipxos-ai/ipx-cd#2756. Disarm follows
+  - 2026-12-10: #2756 merged as `4c576344`. Run `20261210-9499b` **failed, 26 checks**: the
+    `svc-identity-secrets` `DATABASE_URL` connects as `carrier_insure_owner`, not `svc_identity_app`
+    (`rolcreatedb`, CREATE and SELECT in `public` with 23 readable tables, USAGE and CREATE on all 22
+    other schemas). `svc_identity_app` itself is still untested. Disarm PR: ipxos-ai/ipx-cd#2758.
+    **Blocks T043.** The migration ran as `carrier_insure_owner`
+    too, so the `identity` objects are owned by it
 - [x] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
   project, environment `dev`, with `DATABASE_URL` in the form
   `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
@@ -221,6 +227,8 @@ This phase can run alongside Phase 2.
     has a built-in project-wide role (the cluster's is likely `k8s-insuranceos`, Admin), so the
     `InfisicalSecret` can read the folder. T023 stays open for the byte-exact issuer check (done
     for real by quickstart §4 and the pod start) and the Linear records
+  - 2026-12-10 correction: the T020 inspect Job shows the synced `DATABASE_URL` user is
+    `carrier_insure_owner`, not `svc_identity_app` as noted above. P3 fails until the URL is replaced
 - [x] T024 [P] [US1] LIVE (IPX-10627) Create the Sentry project `svc-identity` (platform Node) with
   the same team and alert defaults as the sibling dev projects. Record its DSN on IPX-9499 (P4)
   - 2026-12-09: the developer confirmed the project exists; its DSN is already in ipx-cd
@@ -359,7 +367,7 @@ This phase can run alongside Phase 2.
   (IPX-9499)", with the render evidence
   - 2026-12-10: opened as ipxos-ai/ipx-cd#2752, titled "ops(dev): arm job-migrate-identity run
     20261210-9499 (IPX-9499)" to match ipx-cd's arm/disarm PR convention (#2749, #2750)
-- [ ] T037 [US3] HELD LIVE Merge change 2a after the developer approves. Then sync `dev-ipxosai-ops`
+- [x] T037 [US3] HELD LIVE Merge change 2a after the developer approves. Then sync `dev-ipxosai-ops`
   and follow quickstart §5:
   - the log shows `DATABASE_PREFLIGHT connectivity=ok schema=identity`, the migration applied and
     exit 0, and the Job is `Succeeded` in Argo (confirm in Argo itself, because Cloudflare Access
@@ -373,6 +381,8 @@ This phase can run alongside Phase 2.
     `identity` on `devcore-ipxosai-postgresql` db `carrier_insure`, `20261105090000_init_platform_user_identity_link`
     applied. Developer confirmed the Job `Succeeded` in Argo. Still open: the `_prisma_migrations`
     row check as `svc_identity_app` (needs DB access, like T020)
+  - 2026-12-10: row check done by the T020 inspect Job (as `carrier_insure_owner`, see T020): exactly one
+    row, `20261105090000_init_platform_user_identity_link`, finished, not rolled back
 - [x] T038 [US3] On a fresh branch `feat/ipx-9499-svc-identity-migrate-disarm`, set
   `job-migrate-identity.enabled: false` in `ipx-cd/dev-ipxosai-services/values-dev-ops-run.yaml`,
   keeping the runId. Record the result (runId, exit 0, Argo Healthy at <sha>) on IPX-9499 and in the
