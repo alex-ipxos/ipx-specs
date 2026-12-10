@@ -457,7 +457,10 @@ This phase can run alongside Phase 2.
     issuer check (T023) was by eye, never byte-exact
   - Cause (developer, Infisical UI): `IDENTITY_ISSUER` and `IDENTITY_AUDIENCE` values were swapped in
     `/svc-identity` dev (issuer held `svc-identity`, audience held the issuer URL). Fix: swap them
-    back, wait for resync, delete the svc-identity pod
+    back and wait for resync (the developer cannot delete or restart pods; the CrashLoopBackOff
+    restart picked up the fixed Secret). Pod `svc-identity-7b58f7b877-j8989` logged
+    `svc-identity started` (port 4024, environment development) and kubelet `GET /ready` 200 (585 ms).
+    Still to do: Argo Healthy and SC-006, `/ready` from `web-ipx-ops`, Sentry environment
 - [ ] T044 [US2] Smoke sign-in (quickstart §6). Get an ipx-platform-dev access token for
   `aud=svc-identity` locally (spec 001 quickstart step 6; never paste it anywhere). From the
   `web-ipx-ops` pod, call `POST http://svc-identity:4024/v1/users/me` twice, timing each call.
