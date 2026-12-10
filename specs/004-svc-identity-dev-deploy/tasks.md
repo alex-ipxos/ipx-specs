@@ -527,10 +527,15 @@ dev).
   in the style of `specs/002-svc-identity/README.md`
   - 2026-12-10: spec 001 T006–T012 stay open (they close after the Workspace-route swap); spec 001
     T014 has a note for the svc-identity dev half. This file is up to date. README.md written
-- [ ] T051 HELD Post the close-out comment on IPX-9499 mapping each Done-when item (1–10) to its
+- [x] T051 HELD Post the close-out comment on IPX-9499 mapping each Done-when item (1–10) to its
   evidence task. Move IPX-9499 through the governance turns that own its state. Comment on IPX-9500
   that dev svc-identity is live at `http://svc-identity:4024`, and on IPX-10629 (staging) with
   pointers to this spec's contracts
+  - 2026-12-10: posted with the developer's approval. IPX-9499 comment `b9108299` (Done-when 1, 2,
+    5–10 done; 3 and 4 open; interim conditions), IPX-9500 comment `e96b09d4` (address, issuer and
+    audience, mesh principal, smoke sign-in handover), IPX-10629 comment `47d74eb2` (contracts, the
+    role SQL, the role-check Job, lessons). IPX-9499 left In Progress because Done-when 3 and 4 are
+    open
 - [x] T052 HELD Push `004-svc-identity-dev-deploy` in ipx-specs (over HTTPS, using the alex-ipxos
   gh token) and open the spec PR
   - 2026-12-10: pushed (`4e1f062`) and opened as alex-ipxos/ipx-specs#2
