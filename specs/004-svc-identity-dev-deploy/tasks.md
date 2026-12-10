@@ -190,6 +190,11 @@ This phase can run alongside Phase 2.
     `repos/t020-verify-svc-identity-role.sh` is ready for whoever has access. T037's migration
     proves the role can create in `identity`; only T020 proves it cannot reach other schemas.
     Must run before T043 (switch-on)
+  - 2026-12-10 (developer decision, option A): no kubectl either, so T020 runs as an ops inspect Job
+    read in Argo instead of `psql`: `job-inspect-identity-role` (svc-identity image,
+    `svc-identity-secrets`), same checks plus no role attributes, no readable `public` tables and
+    T037's `_prisma_migrations` row. Tested on local Postgres 16 (pass case exit 0; over-granted
+    case 3 FAIL, exit 1). Catalog + arm `20261210-9499b`: ipxos-ai/ipx-cd#2756. Disarm follows
 - [x] T021 [US1] LIVE (IPX-10627) In Infisical, create the folder `/svc-identity` in the shared
   project, environment `dev`, with `DATABASE_URL` in the form
   `postgresql://svc_identity_app:<pw>@<host>:5432/<db>?sslmode=<as T018>&schema=identity`. It must
