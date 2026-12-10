@@ -198,7 +198,8 @@ This phase can run alongside Phase 2.
   - 2026-12-10: #2756 merged as `4c576344`. Run `20261210-9499b` **failed, 26 checks**: the
     `svc-identity-secrets` `DATABASE_URL` connects as `carrier_insure_owner`, not `svc_identity_app`
     (`rolcreatedb`, CREATE and SELECT in `public` with 23 readable tables, USAGE and CREATE on all 22
-    other schemas). `svc_identity_app` itself is still untested. Disarm PR: ipxos-ai/ipx-cd#2758.
+    other schemas). `svc_identity_app` itself is still untested. Disarm PR: ipxos-ai/ipx-cd#2758,
+    merged as `ec22682d` by the developer.
     **Blocks T043.** The migration ran as `carrier_insure_owner`
     too, so the `identity` objects are owned by it
   - 2026-12-10 (developer decision): interim credential, like T017's sign-in route
