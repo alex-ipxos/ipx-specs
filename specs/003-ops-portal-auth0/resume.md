@@ -14,6 +14,11 @@ When the work below is done, update this file or delete it. It is a pointer, not
   `https://ipx-platform-dev.jp.auth0.com/`, use the real client id and secret (the developer puts
   them in `.env.local`; never through the agent), and a fresh `AUTH_SECRET` or cleared cookies
   (finding 5). Then T063 on the T065 SHA (rebase both PRs first if a T064 refresh is due).
+- **T064 refresh started 2026-12-11** (developer's choice: rebase before T065). ipx#4687 rebased
+  onto `main` `69bc191` and force-pushed: head **`8930dbb`** (41 commits plus one `style` commit
+  for `main`'s newer lint rules). Locally: lint, format, typecheck pass; unit 25442 passed, 0
+  failed (TZ=UTC). Old head kept as local branch `backup/ipx-9500-pre-rebase-81595d0`. Next:
+  CI green (with `auth0-portal` E2E), governance re-run and re-sign on `8930dbb`, then T065 on it.
 
 ## Update 2026-12-10 (read before the rest; the sections below are from 2026-11-26)
 

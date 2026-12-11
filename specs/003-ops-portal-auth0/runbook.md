@@ -212,6 +212,8 @@ Run this when the parallel portal should catch up with `main` (FR-001). It does 
 the code (FR-028).
 
 1. Rebase `feat/ipx-9500-ops-portal-auth0` onto `origin/main` in the ipx worktree. Resolve conflicts on the branch, then `git push --force-with-lease`. The PR stays open, unmerged, labelled `do-not-merge`.
+   - Before the push, run `oxlint` and `oxfmt --check` on the PR's changed files. `main`'s lint rules can tighten between refreshes; fix in a separate `style(...)` commit (2026-12-11: type-only imports, numeric separators).
+   - The rebase changes the head SHA, so the governance bundle signed on the old head no longer matches it. Re-run audit and verify-gov on the new head, each by a separate agent. Record any agent-written fix as orchestrator work.
 2. Rerun T014's unchanged suites with no new key set: `pnpm --filter @ipx/ipx-ops test`, `typecheck` and `test:e2e`. CI on the PR must be green, including the `auth0-portal` project.
 3. **[HUMAN] Rerun T065** on the rebased SHA, including the §1 cookie check. The comment names that SHA.
 4. Re-dispatch T063 on that SHA, with the same checks as §2 step 2.
