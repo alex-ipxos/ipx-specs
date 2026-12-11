@@ -3,6 +3,18 @@
 Read this first in a new session, then [tasks.md](./tasks.md) and [runbook.md](./runbook.md).
 When the work below is done, update this file or delete it. It is a pointer, not a status ledger.
 
+## Update 2026-12-11 (newest)
+
+- **Live steps done by the developer** in the `ipx-platform-dev` dashboard: T045 (`ipx-ops-auth0`
+  app, host `ops-auth0.ipxos.dev`), T058 (`svc-identity` user access), T059 step 6 (`google-oauth2`
+  enabled, interim route) and T060 (Infisical `/web-ipx-ops-auth0`). T059 stays open until the
+  step 7 checks pass in T065.
+- **Next: T065 [HUMAN]**, a local run against `ipx-platform-dev`. Point both the portal
+  (`AUTH_AUTH0_ISSUER`) and svc-identity (`IDENTITY_ISSUER`) at
+  `https://ipx-platform-dev.jp.auth0.com/`, use the real client id and secret (the developer puts
+  them in `.env.local`; never through the agent), and a fresh `AUTH_SECRET` or cleared cookies
+  (finding 5). Then T063 on the T065 SHA (rebase both PRs first if a T064 refresh is due).
+
 ## Update 2026-12-10 (read before the rest; the sections below are from 2026-11-26)
 
 - **Tenant**: `ipx-platform-dev` (jp-1), issuer `https://ipx-platform-dev.jp.auth0.com/`, replaces
