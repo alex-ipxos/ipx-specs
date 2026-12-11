@@ -18,7 +18,12 @@ When the work below is done, update this file or delete it. It is a pointer, not
   onto `main` `69bc191` and force-pushed: head **`8930dbb`** (41 commits plus one `style` commit
   for `main`'s newer lint rules). Locally: lint, format, typecheck pass; unit 25442 passed, 0
   failed (TZ=UTC). Old head kept as local branch `backup/ipx-9500-pre-rebase-81595d0`. Next:
-  CI green (with `auth0-portal` E2E), governance re-run and re-sign on `8930dbb`, then T065 on it.
+  CI green (with `auth0-portal` E2E), governance re-run and re-sign, then T065 on the signed head.
+- **Head is now `13eb8e5`.** CI on `8930dbb` failed one test: `auth0-sign-in.spec.ts` AC-1 looked
+  for the text "Insure", which `main`'s brand refresh (IPX-11734, #4742) replaced with the
+  "IPX Ops" logo image. `13eb8e5` uses the same check as `main`'s smoke test. **CI all green on
+  `13eb8e5`** (10/10; E2E run 48838377537: 355 passed, 0 failed, 20 flaky outside
+  `auth0-portal`). Next: governance re-run and re-sign on `13eb8e5`, then T065 on it.
 
 ## Update 2026-12-10 (read before the rest; the sections below are from 2026-11-26)
 
