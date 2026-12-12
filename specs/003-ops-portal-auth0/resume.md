@@ -184,3 +184,12 @@ Findings, none blocking: (1) identity.resolve logs "unavailable" for both down a
 - 16:46Z: the developer merged #2405 (`0310e17d`) before posting T067. Argo's dry-run then failed on the release's VirtualService (no Istio CRD in dev), blocking the whole `dev-ipxosai` sync. Fixed by ipx-cd#2797 (`virtualService.enabled: false`), merged 16:59Z (`f7e75327`). Runbook §2 now has the check.
 - `ops-auth0.ipxos.dev` has no DNS record: it needs a public hostname on the gke-dev Cloudflare tunnel (doc for the tunnel owner: https://claude.ai/artifact/F8yXim2M8yF5gZfymyUALg). The svc-identity mesh policy change in #2405 is inert in dev (the app disables AuthorizationPolicies).
 - Still to do: T067 sign-off (record it as after the merge), the tunnel hostname, then §3/§4, T047, T048, T051.
+- 17:05Z: Argo synced `f7e75327`. `web-ipx-ops-auth0` Deployment Healthy, 1 pod (rev 1, ReplicaSet `web-ipx-ops-auth0-699d7675d`): it started clean, so its configuration validated (FR-018). `web-ipx-ops` untouched: its ReplicaSet dates from about 16:41Z, the `main` auto-bump to `0.21.0-699359b` (16:40:53Z), before #2405 merged.
+
+### Resume here (paused 2026-12-12 17:05Z)
+
+1. **Cloudflare tunnel hostname** for `ops-auth0.ipxos.dev`: waiting on whoever manages the gke-dev tunnel (doc: https://claude.ai/artifact/F8yXim2M8yF5gZfymyUALg). Check with `dig +short ops-auth0.ipxos.dev`; it had no record at 17:05Z.
+2. **T067 [HUMAN]**: the developer posts the sign-off on IPX-9500, noting it was recorded after the merge, with `web-ipx-ops` at `0.21.0-699359b` and its pod start time (about 16:41Z).
+3. Then runbook §3 (the outside checks by the agent: health, signed-out redirect to Auth0, cookie flags, callback host, no secrets in the page), T047 [HUMAN], T048 [HUMAN], T051.
+4. Bookkeeping: tick T044 once §3 passes; verify and tick code tasks T002–T043, T069, T070; T066 tick by the developer.
+5. Local: svc-identity-t066 `.env` still points at `ipx-platform-dev` (originals in the session scratchpad, may be cleared); its DB containers are stopped, not removed.
