@@ -24,6 +24,15 @@ When the work below is done, update this file or delete it. It is a pointer, not
   "IPX Ops" logo image. `13eb8e5` uses the same check as `main`'s smoke test. **CI all green on
   `13eb8e5`** (10/10; E2E run 48838377537: 355 passed, 0 failed, 20 flaky outside
   `auth0-portal`). Next: governance re-run and re-sign on `13eb8e5`, then T065 on it.
+- **Governance round 9 signed at `13eb8e5` (2026-12-11)**, local bundle only, not committed.
+  - Pre-audit rerun: 0 findings.
+  - Audit (auditor-cbcb3c63): pass-with-follow-ups. R9-A1 (platform-docs claim missed main's new
+    IPX-11671 mirror doc) and R9-A2 (bundle shas pre-rebase; now repointed, map at
+    `remediation_fix.rebase.sha_map`) were fixed and re-checked. R9-A3/A4 info.
+  - verify-qa pass-with-skips (CI E2E 48838377537).
+  - verify-gov signed by a separate verifier (verifier-6026f4a1), `sha256:00fccf7d…3b14`.
+  - Stale but non-blocking in the bundle: `codacy`, `ci_gate` and `dependabot` carry older heads.
+  - **Next: T065 [HUMAN] on `13eb8e5`.**
 
 ## Update 2026-12-10 (read before the rest; the sections below are from 2026-11-26)
 
