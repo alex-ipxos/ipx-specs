@@ -77,7 +77,8 @@ in §3 (FR-003).
    |---|---|---|
    | image repository | the same as `web-ipx-ops` | [ ] |
    | image tag | `<pkg>-<sha7>` from step 2. Never `latest`, never the current release's tag | [ ] |
-   | `virtualService.host` | its own host, not the current portal's | [ ] |
+   | `virtualService.enabled` | `false`. The dev cluster has no Istio VirtualService CRD and the `dev-ipxosai` Argo app turns every other service's off inline; an enabled one fails Argo's dry-run and blocks the **whole app's** sync (happened 2026-12-12, fixed by ipx-cd#2797) | [ ] |
+   | `virtualService.host` | its own host, not the current portal's (documentation only while the VirtualService is off) | [ ] |
    | `AUTH_PROVIDER` | `auth0` | [ ] |
    | `AUTH_AUTH0_AUDIENCE` | `svc-identity` | [ ] |
    | `SVC_IDENTITY_API_URL` | the in-cluster svc-identity address (IPX-9499) | [ ] |
@@ -89,6 +90,8 @@ in §3 (FR-003).
    | secret reference | Infisical `/web-ipx-ops-auth0`, holding `AUTH_AUTH0_ID`, `AUTH_AUTH0_SECRET`, `AUTH_AUTH0_ISSUER`, its own new `AUTH_SECRET` and copies of the other `/web-ipx-ops` keys (identical `JWT_SECRET`), with no `AUTH_AUTHENTIK_*` key | [ ] |
 
    - [ ] `git diff main -- dev-ipxosai-services/values-dev.yaml` changes **no line** of the `web-ipx-ops` release.
+   - [ ] Render with the Argo app's full chain, not just `values-dev.yaml`: `values.yaml`, `values-dev.yaml`, `values-workloads.yaml`, `values-dev-ops-jobs.yaml` and the app's inline `helm.values` from `argocd-apps/dev-ipxosai.yaml`. Only `web-ipx-ops-auth0` objects are added, and no `VirtualService` renders.
+   - [ ] **The host reaches the Service through the gke-dev Cloudflare tunnel**, not through ipx-cd. Someone with Cloudflare access adds the public hostname `<its own host>` → `web-ipx-ops-auth0.dev-ipxosai.svc.cluster.local:3000`, copying the `ops.ipxos.dev` entry's settings, before or right after the merge. Without it the host has no DNS record. Instructions for them: the doc "Add ops-auth0.ipxos.dev to the gke-dev Cloudflare tunnel" (https://claude.ai/artifact/F8yXim2M8yF5gZfymyUALg).
 4. **T067 [HUMAN] Sign-off 3.** Confirm the following, then record the sign-off and merge:
    - T066 and T065 are PASS.
    - T065's SHA is the one T063 built.

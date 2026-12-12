@@ -181,3 +181,6 @@ Findings, none blocking: (1) identity.resolve logs "unavailable" for both down a
 - T044: ipx-cd#2405 rebased and updated to `8f4ff53d` (draft, CI green): enabled, tag `0.21.0-13eb8e5`, CPU 100m, `sa/web-ipx-ops-auth0` in `svc-identity-ingress`. Render against `main` changes no `web-ipx-ops` object.
 - Infisical `/web-ipx-ops-auth0` re-synced, confirmed by the developer.
 - **Next: T067 [HUMAN]**, then mark #2405 ready and merge (the merge is the deployment). Before merging, note `web-ipx-ops`'s tag and pod start times. After: runbook §3/§4, T047, T048, T051.
+- 16:46Z: the developer merged #2405 (`0310e17d`) before posting T067. Argo's dry-run then failed on the release's VirtualService (no Istio CRD in dev), blocking the whole `dev-ipxosai` sync. Fixed by ipx-cd#2797 (`virtualService.enabled: false`), merged 16:59Z (`f7e75327`). Runbook §2 now has the check.
+- `ops-auth0.ipxos.dev` has no DNS record: it needs a public hostname on the gke-dev Cloudflare tunnel (doc for the tunnel owner: https://claude.ai/artifact/F8yXim2M8yF5gZfymyUALg). The svc-identity mesh policy change in #2405 is inert in dev (the app disables AuthorizationPolicies).
+- Still to do: T067 sign-off (record it as after the merge), the tunnel hostname, then §3/§4, T047, T048, T051.
