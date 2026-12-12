@@ -173,3 +173,11 @@ Suites (no new env key, TZ=UTC): typecheck pass; unit <RESULT>; test:e2e not run
 
 Findings, none blocking: (1) identity.resolve logs "unavailable" for both down and timeout; E4 expects unreachable/timeout (platform-user.server.ts:96-98). (2) A misconfigured portal still answers /api/health 200 while gated routes 500. (3) Two refusal rows logged three attempts about 1.2 s apart; watch in T065. (4) Quickstart and .env.example fixes for T049: sudo portless proxy start, svc-identity port 4024 (not 3000), AC-9 needs AUTH_ENTRY_GATE_ENABLED=0, svc-identity issuer pointed at the stub, a stub restart needs a svc-identity restart.
 ```
+
+## Update 2026-12-12
+
+- T065 PASS on `13eb8e5`, run by the developer; sign-off on IPX-9500. T059 done in the same run.
+- T063: `web-ipx-ops:0.21.0-13eb8e5` built (ipx run `48995994108`), no `latest`, no ipx-cd image bump.
+- T044: ipx-cd#2405 rebased and updated to `8f4ff53d` (draft, CI green): enabled, tag `0.21.0-13eb8e5`, CPU 100m, `sa/web-ipx-ops-auth0` in `svc-identity-ingress`. Render against `main` changes no `web-ipx-ops` object.
+- Infisical `/web-ipx-ops-auth0` re-synced, confirmed by the developer.
+- **Next: T067 [HUMAN]**, then mark #2405 ready and merge (the merge is the deployment). Before merging, note `web-ipx-ops`'s tag and pod start times. After: runbook §3/§4, T047, T048, T051.
