@@ -193,3 +193,19 @@ Findings, none blocking: (1) identity.resolve logs "unavailable" for both down a
 3. Then runbook §3 (the outside checks by the agent: health, signed-out redirect to Auth0, cookie flags, callback host, no secrets in the page), T047 [HUMAN], T048 [HUMAN], T051.
 4. Bookkeeping: tick T044 once §3 passes; verify and tick code tasks T002–T043, T069, T070; T066 tick by the developer.
 5. Local: svc-identity-t066 `.env` still points at `ipx-platform-dev` (originals in the session scratchpad, may be cleared); its DB containers are stopped, not removed.
+
+## Update 2026-12-13
+
+- **Tunnel hostname done** by the tunnel owner (IPX-9500 comment, 11:55Z): `ops-auth0.ipxos.dev` on
+  tunnel `gke-dev` → `http://web-ipx-ops-auth0.dev-ipxosai.svc.cluster.local:3000`, Cloudflare Access
+  policy the same as `ops.ipxos.dev`; they report health 200 and the Auth0 redirect to
+  `ipx-platform-dev.jp.auth0.com`. Checked by the agent: DNS resolves (Cloudflare); every path,
+  `/api/health` included, answers 302 to the Access login without an Access session (same as
+  `ops.ipxos.dev`). So §3 runs in the developer's browser after the Access login; runbook §3 now says so.
+- **T067 [HUMAN] still not posted** on IPX-9500 (checked 2026-12-13).
+
+### Resume here (2026-12-13)
+
+1. T067 sign-off by the developer (recorded after the merge; `web-ipx-ops` at `0.21.0-699359b`, pod from about 16:41Z 2026-12-12).
+2. Runbook §3 in the browser (behind Access), then §4 / T047 [HUMAN], T048 [HUMAN], T051.
+3. Bookkeeping as in the 2026-12-12 block (items 4–5).

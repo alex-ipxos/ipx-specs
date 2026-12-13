@@ -104,6 +104,11 @@ in §3 (FR-003).
 
 ## 3. Verification checklist (FR-001–FR-019, FR-024–FR-027)
 
+Cloudflare Access sits in front of the host, with the same policy as `ops.ipxos.dev`. A request
+without an Access session gets a 302 to `ipxos.cloudflareaccess.com`, `/api/health` included, so
+every check below runs in a browser after the Access login (or with an Access service token, if
+one is ever issued). The portal's own sign-in comes after Access.
+
 Run on the deployed parallel portal, `https://<T044 host>`, after Argo CD reports the release
 `Healthy`. Fill in each Result: **pass**, or **fail** with what was seen.
 
@@ -115,14 +120,14 @@ Run on the deployed parallel portal, `https://<T044 host>`, after Argo CD report
 | FR-004 | Withdrawable | §5 | | |
 | FR-005 | Dev only | ipx-cd: the release exists only in `values-dev.yaml` | No staging or production entry | |
 | FR-006 | Marker on every screen | §4, column "Marker" | "Auth0 portal" is visible on every screen | |
-| FR-007 | Auth0 only | Signed out, open any screen | Redirect to `ipxos-dev.au.auth0.com`, with Google Workspace the only option. No Authentik and no password form | |
+| FR-007 | Auth0 only | Signed out, open any screen | Redirect to `ipx-platform-dev.jp.auth0.com`, with Google the only option (interim `google-oauth2` route, T059). No Authentik and no password form | |
 | FR-008 | Session required | Signed out: `curl -sI https://<host>/monitor` and a server-function URL. Then `curl -s https://<host>/api/health` | A redirect to sign-in or a refusal, with no portal content. Health answers 200 and names no operator | |
 | FR-009 | Verification can't be switched off | Search the release env for any setting that disables verification | None exists. RS256 is pinned in code, and the issuer is compared byte-exact | |
 | FR-010 | Platform user bound | Signed in: open `/api/auth/session` | `user.platformUserId` is a UUID and `user.id` is the Auth0 `sub` | |
 | FR-011 | Actor comes from the session | Have the person who did the code review confirm it | No actor is read from the body, query, path or headers (code review, AC-3 test) | |
 | FR-012 | No roles in the session | `/api/auth/session` | `groups`, `roles` and `entitlements` are empty | |
 | FR-013 | Fails closed | Only with the svc-identity owner's agreement: scale svc-identity to 0 or point the release at a dead URL, then sign in. Undo it afterwards | "We could not complete sign-in. Please try again." No screen is reachable | |
-| FR-014 | Sign-out | Sign out, then open a screen | The browser passes through `ipxos-dev.au.auth0.com/v2/logout` and back to the portal root. The next visit asks for the Google sign-in again, not a silent sign-in (T069). The current portal's sign-out is unchanged | |
+| FR-014 | Sign-out | Sign out, then open a screen | The browser passes through `ipx-platform-dev.jp.auth0.com/v2/logout` and back to the portal root. The next visit asks for the Google sign-in again, not a silent sign-in (T069). The current portal's sign-out is unchanged | |
 | FR-015 | Expiry | Session cookie expiry in the developer tools; the 12-hour limit is proven by unit tests (T070), not by waiting | 8 hours of inactivity (sliding). A session 12 hours past sign-in is refused and the operator signs in again | |
 | FR-016 | Refusal messages | quickstart Scenario 3 texts, as seen on the deployed host where safe (a personal Google account) | Each message says what to do next. No provider name, configuration value or internal error appears | |
 | FR-017 | Outcome record | Search the logs for one sign-in: `auth.outcome` | One record with `auth.provider`, `auth.outcome`, `identity.resolve`, `identity.duration_ms` and `correlation_id`. No token, code, secret, email or name | |
