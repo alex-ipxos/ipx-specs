@@ -2,7 +2,7 @@
 
 **Branch**: `003-ops-portal-auth0` (specs) · `feat/ipx-9500-ops-portal-auth0` (code, in `ipxos-ai/ipx`) | **Date**: 2026-11-13 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/003-ops-portal-auth0/spec.md`
+**Input**: Feature specification from `/specs/auth/003-ops-portal-auth0/spec.md`
 
 **Linear**: [IPX-9500](https://linear.app/ipxos-ai/issue/IPX-9500) · **Canon**: TRU.IAM.R63, TRU.IAM.R66, TRU.IAM.R67, TRU.IAM.R53 · **Design record**: ipx-ops ADR-0051
 
@@ -118,7 +118,7 @@ protection working as intended. G-VIII-a is unchanged by the design. It was reso
 ### Documentation (this feature)
 
 ```text
-specs/003-ops-portal-auth0/
+specs/auth/003-ops-portal-auth0/
 ├── plan.md                               # This file
 ├── spec.md                               # /speckit-specify output
 ├── research.md                           # Phase 0 output

@@ -129,7 +129,7 @@ secrets. They go in the release's `env:` block in `values-dev.yaml` (T044).
 
 ## What this changes in IPX-9497's design
 
-`specs/001-ops-auth0-tenants/data-model.md` says the Workspace connection is "enabled for: ipx-ops
+`specs/auth/001-ops-auth0-tenants/data-model.md` says the Workspace connection is "enabled for: ipx-ops
 only", and its checklist asserts that. After step 6 it is enabled for **two** applications. The
 IPX-9497 checklist must accept `ipx-ops-auth0` as the second one, otherwise a re-run of that
 checklist reports a failure (T061).

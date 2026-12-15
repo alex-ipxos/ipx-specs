@@ -2,9 +2,9 @@
 
 **Consumer**: `apps/ipx-ops` server layer (new module `src/server/auth/platform-user.server.ts`).
 **Producer**: svc-identity — the authoritative contract is
-[`specs/002-svc-identity/contracts/resolve-me-api.md`](../../002-svc-identity/contracts/resolve-me-api.md),
+[`specs/auth/002-svc-identity/contracts/resolve-me-api.md`](../../002-svc-identity/contracts/resolve-me-api.md),
 and it is **cited, not restated**: where the two ever disagree, the producer's contract wins.
-**Token contract**: [`specs/001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md`](../../001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md).
+**Token contract**: [`specs/auth/001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md`](../../001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md).
 
 This document states only what the **consumer** promises: when it calls, what it sends, how long it
 waits, and what it does with every answer.
