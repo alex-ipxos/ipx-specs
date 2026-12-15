@@ -83,7 +83,7 @@ The domain field does not refuse other Google accounts on its own. The Action (s
 3. Deploy.
 4. Actions > Flows > Login: drag it in as the **only** Action, then Apply.
 
-Change the source here first (with `node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'` passing), then
+Change the source here first (with `node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'` passing), then
 re-paste into every tenant.
 
 ### 6. Deployed-code check
@@ -91,7 +91,7 @@ re-paste into every tenant.
 Copy the deployed code from the Auth0 editor into a file, then from the `ipx-specs` root:
 
 ```bash
-diff /tmp/deployed.cjs specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs
+diff /tmp/deployed.cjs specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs
 ```
 
 It must print nothing.

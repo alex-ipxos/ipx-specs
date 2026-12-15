@@ -3,7 +3,7 @@
 **Feature**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md)
 
 This feature adds no tables. The service's tables (`platform_user`, `identity_link`) are defined in
-[specs/002-svc-identity/data-model.md](../002-svc-identity/data-model.md) and are created in dev by
+[specs/auth/002-svc-identity/data-model.md](../002-svc-identity/data-model.md) and are created in dev by
 its single existing migration. Below are the deployment entities from the spec, with their fields,
 the rules that apply and their states.
 

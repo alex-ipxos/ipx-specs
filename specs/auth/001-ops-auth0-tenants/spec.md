@@ -176,7 +176,7 @@ relevant item fail.
   admit, refuse-other-domain and refuse-no-domain, changed only through the governed workflow. The
   copy running in each environment MUST match it exactly. *(Interim, 2026-10-29: while the tenants
   are configured by hand and `ipx-ops` is not touched, the source and its tests live in
-  `specs/001-ops-auth0-tenants/auth0/` in `ipx-specs`. Moving them into `apps/ipx-ops` under the
+  `specs/auth/001-ops-auth0-tenants/auth0/` in `ipx-specs`. Moving them into `apps/ipx-ops` under the
   governed workflow is deferred to a follow-up ticket; FR-015 is fully met only then.)*
 - **FR-008**: The portal's client credentials and the issuer MUST be stored in the secrets manager
   under the portal's existing location for each environment.
@@ -188,7 +188,7 @@ relevant item fail.
 - **FR-011**: The Ops Portal's setup documentation MUST include the setup steps for an environment, a
   verification checklist covering FR-002 to FR-010 and FR-014 to FR-015, and recovery procedures for: sign-in failing in
   an environment, an exposed client credential, and an operator leaving. *(Interim, 2026-10-29: this
-  guide is `specs/001-ops-auth0-tenants/runbook.md` plus `quickstart.md`. The copy in the Ops
+  guide is `specs/auth/001-ops-auth0-tenants/runbook.md` plus `quickstart.md`. The copy in the Ops
   Portal's README is deferred to a follow-up ticket.)*
 - **FR-012**: The identity provider's default session lifetimes MUST be kept, and the resulting leaver
   exposure MUST be recorded as an accepted risk in the design record.

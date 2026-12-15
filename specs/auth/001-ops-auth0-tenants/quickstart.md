@@ -10,7 +10,7 @@ Setup values are in [data-model.md](data-model.md).
 - Admin access to the tenant in the Auth0 dashboard.
 - One ipxos.ai Google account, and one personal Google account (gmail.com).
 - Read access to Infisical `/web-ipx-ops` and `/svc-identity` for the environment.
-- This `ipx-specs` checkout, for the Action source (`specs/001-ops-auth0-tenants/auth0/`).
+- This `ipx-specs` checkout, for the Action source (`specs/auth/001-ops-auth0-tenants/auth0/`).
 - `curl` and `jq`.
 
 ## 1. Tenant (failure modes 12 and 3)
@@ -29,19 +29,23 @@ curl -s "https://$T.au.auth0.com/.well-known/openid-configuration" | jq -r .issu
 
 - [ ] Applications > ipx-ops > Connections: exactly **one** enabled connection, the ipxos.ai Google
   Workspace connection.
+- [ ] Authentication > Enterprise > the ipxos.ai Google Workspace connection > Applications: only
+  `ipx-ops`, plus, in `ipxos-dev` only, `ipx-ops-auth0` while the IPX-9500 parallel portal is deployed.
+  Any other application is a failure. `ipx-ops-auth0` is checked against
+  `specs/auth/003-ops-portal-auth0/auth0-application-setup.md`, not against this file's data model.
 - [ ] Authentication > Database > Username-Password-Authentication: **Disable Sign Ups** is on, and it
   is enabled for no application.
 - [ ] Authentication > Social > google-oauth2: disabled, or enabled for no application.
-- [ ] Allowed callback, logout and origin URLs match [data-model.md](data-model.md) exactly, with no
-  extra entries.
+- [ ] `ipx-ops`'s allowed callback, logout and origin URLs match [data-model.md](data-model.md)
+  exactly, with no extra entries.
 
 ## 3. Action (failure mode 13)
 
 - [ ] Actions > Flows > Login runs exactly one Action, **Restrict to ipxos.ai**, and it is deployed.
 - [ ] Copy the deployed code into `/tmp/deployed.cjs`, then run
-  `diff /tmp/deployed.cjs specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`. It prints
+  `diff /tmp/deployed.cjs specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`. It prints
   nothing.
-- [ ] From the `ipx-specs` root, run `node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'`. All cases in
+- [ ] From the `ipx-specs` root, run `node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'`. All cases in
   [the Action contract](contracts/restrict-to-ipxos-domain-action.md) pass.
 
 ## 4. API

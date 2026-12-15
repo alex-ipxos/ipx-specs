@@ -4,7 +4,7 @@
 `feat/ipx-9499-svc-identity-{declare,migrate-arm,migrate-disarm,enable}` in `ipxos-ai/ipx-cd` (one per
 change), and the `ipx-branch` branch for IPX-12004 in `ipxos-ai/svc-identity` | **Date**: 2026-12-02 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/004-svc-identity-dev-deploy/spec.md`. Linear IPX-9499,
+**Input**: Feature specification from `specs/auth/004-svc-identity-dev-deploy/spec.md`. Linear IPX-9499,
 with IPX-10627 and the dev half of IPX-9497 (owned by the developer since 2026-12-02). Canon
 TRU.IAM.R66, TRU.IAM.R68 (network half). Design record: svc-identity ADR-0002, the IPX-9499
 sequences and observability spec, and the LLD `ipx-cd/docs/services/svc-identity.md`.
@@ -99,7 +99,7 @@ No violation needs justifying. The two ⚠️ items are open actions, not waiver
 
 ## Workspace
 
-- Spec: `ipx-specs`, branch `004-svc-identity-dev-deploy`, folder `specs/004-svc-identity-dev-deploy/`.
+- Spec: `ipx-specs`, branch `004-svc-identity-dev-deploy`, folder `specs/auth/004-svc-identity-dev-deploy/`.
 - ipx-cd: a new worktree `ipx-specs/repos/ipx-cd-9499` from `origin/main`, with one branch per
   change: `feat/ipx-9499-svc-identity-declare`, `…-migrate-arm`, `…-migrate-disarm` and
   `…-enable`. The existing `repos/ipx-cd` worktree belongs to IPX-9497 and is left alone.
@@ -129,7 +129,7 @@ No violation needs justifying. The two ⚠️ items are open actions, not waiver
 ### Documentation (this feature)
 
 ```text
-specs/004-svc-identity-dev-deploy/
+specs/auth/004-svc-identity-dev-deploy/
 ├── spec.md
 ├── plan.md              # this file
 ├── research.md          # R1–R12

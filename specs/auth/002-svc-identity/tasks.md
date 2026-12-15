@@ -1,6 +1,6 @@
 # Tasks: Platform user record (svc-identity)
 
-**Input**: Design documents from `specs/002-svc-identity/`, revised 2026-11-05 for constitution
+**Input**: Design documents from `specs/auth/002-svc-identity/`, revised 2026-11-05 for constitution
 v1.2.0
 
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),

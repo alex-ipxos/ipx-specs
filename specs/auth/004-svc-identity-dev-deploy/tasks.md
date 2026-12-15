@@ -1,6 +1,6 @@
 # Tasks: Run the identity service in the dev environment
 
-**Input**: Design documents from `specs/004-svc-identity-dev-deploy/`
+**Input**: Design documents from `specs/auth/004-svc-identity-dev-deploy/`
 
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),
 [data-model.md](data-model.md), [contracts/ipx-cd-values.md](contracts/ipx-cd-values.md),
@@ -161,12 +161,12 @@ ticket.
 This phase can run alongside Phase 2.
 
 - [ ] T017 [P] [US1] LIVE (IPX-9497) Complete spec 001's dev tasks for the `ipx-platform-dev` tenant, as
-  written in `specs/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
+  written in `specs/auth/001-ops-auth0-tenants/tasks.md`: T006, T007, T008, T009, T010, T011 and T012.
   Tick them there, not here. Then run spec 001's verification checklist
   - 2026-12-09: dev runs on the interim sandbox sign-in route (contracts/prerequisites.md P1) until
     platform adds the Google redirect URI. That is enough for T022 and the T044 smoke sign-in; T017
     itself closes only after the swap to the Workspace route
-  (`specs/001-ops-auth0-tenants/quickstart.md`) against `ipx-platform-dev` only, and record the result on
+  (`specs/auth/001-ops-auth0-tenants/quickstart.md`) against `ipx-platform-dev` only, and record the result on
   IPX-9497 (FR-020). Every item must pass before T022. Spec 001's own T015 (an independent run
   against both tenants) is still owed on IPX-9497 and is not done here
 - [x] T018 [US1] Find the shared app database that the dev factory services use. Read a sibling's
@@ -521,10 +521,10 @@ dev).
     `job-inspect-identity-role` (`20261210-9499b`) are `enabled: false`, in the catalog and the run
     overlay. Argo: the developer saw the migrate Job pruned (T039); the inspect Job's prune after
     #2758 was not looked at
-- [x] T050 [P] Update the spec 001 tasks file (`specs/001-ops-auth0-tenants/tasks.md`) for the dev
-  tasks completed in T017 and T022, and `specs/004-svc-identity-dev-deploy/tasks.md` for this
-  feature. Write `specs/004-svc-identity-dev-deploy/README.md` summarising what was delivered,
-  in the style of `specs/002-svc-identity/README.md`
+- [x] T050 [P] Update the spec 001 tasks file (`specs/auth/001-ops-auth0-tenants/tasks.md`) for the dev
+  tasks completed in T017 and T022, and `specs/auth/004-svc-identity-dev-deploy/tasks.md` for this
+  feature. Write `specs/auth/004-svc-identity-dev-deploy/README.md` summarising what was delivered,
+  in the style of `specs/auth/002-svc-identity/README.md`
   - 2026-12-10: spec 001 T006–T012 stay open (they close after the Workspace-route swap); spec 001
     T014 has a note for the svc-identity dev half. This file is up to date. README.md written
 - [x] T051 HELD Post the close-out comment on IPX-9499 mapping each Done-when item (1–10) to its
