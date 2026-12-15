@@ -209,3 +209,8 @@ Findings, none blocking: (1) identity.resolve logs "unavailable" for both down a
 1. T067 sign-off by the developer (recorded after the merge; `web-ipx-ops` at `0.21.0-699359b`, pod from about 16:41Z 2026-12-12).
 2. Runbook §3 in the browser (behind Access), then §4 / T047 [HUMAN], T048 [HUMAN], T051.
 3. Bookkeeping as in the 2026-12-12 block (items 4–5).
+4. Open question for the developer: runbook FR-014 still expects the next visit after sign-out to ask
+   for Google sign-in again. In T065 it was silent (`/v2/logout` ends the Auth0 session, not
+   Google's). Proposed: change that expected result before §3. Not changed yet.
+5. Restart: read this block, `dig +short ops-auth0.ipxos.dev`, and search IPX-9500 comments for
+   `T067` (Linear key in `~/.config/linear/api-key`).
