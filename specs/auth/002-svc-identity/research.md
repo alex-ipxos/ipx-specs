@@ -220,7 +220,7 @@ remaining technical unknowns from estate precedent. Precedent repositories were 
 - svc-identity ADR-0001 and its ERD, sequences, observability spec, class diagram and contract map
   (placeholder repository, landing with the first code PR).
 - LLD: `ipxos-ai/ipx-cd#1802`.
-- Token contract: `specs/001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md`.
+- Token contract: `specs/auth/001-ops-auth0-tenants/contracts/access-token-for-svc-identity.md`.
 - Constitution v1.2.0 (Principles VIII, IX; Backend Stack and Coding Standards);
   ADR-PLATFORM-004 §D4.
 - Precedent code: `svc-crm-factory/package.json`, `src/config/index.ts`,

@@ -1,6 +1,6 @@
 # Tasks: Ops Portal identity provider tenants
 
-**Input**: Design documents from `specs/001-ops-auth0-tenants/`
+**Input**: Design documents from `specs/auth/001-ops-auth0-tenants/`
 
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md),
 [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md),
@@ -32,12 +32,12 @@ the operator guide live in this spec folder. The `ipx-ops` README copy, the Vite
 
 ## Phase 1: Spec-side deliverables
 
-- [x] T001 [US2] Action source `specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`, per
+- [x] T001 [US2] Action source `specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`, per
   [contracts/restrict-to-ipxos-domain-action.md](contracts/restrict-to-ipxos-domain-action.md):
   deny-only, no `require`, no network, fixed reason with no user data (FR-014)
-- [x] T002 [US2] Contract tests `specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.test.cjs`
+- [x] T002 [US2] Contract tests `specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.test.cjs`
   on Node's built-in runner (A1, D1, D2, no other `api` call). Run with
-  `node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'`: 9/9 pass (FR-015, interim home)
+  `node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'`: 9/9 pass (FR-015, interim home)
 - [x] T003 [US1–US4] Operator guide [runbook.md](runbook.md): setup order, Action paste and diff,
   secrets, link to the [quickstart.md](quickstart.md) checklist, runbooks R1 to R3 (FR-011, interim
   home)

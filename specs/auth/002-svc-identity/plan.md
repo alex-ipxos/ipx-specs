@@ -3,7 +3,7 @@
 **Branch**: `002-svc-identity` (spec, in `ipx-specs`); delivery branch `feat/ipx-9498-svc-identity`
 (in `ipxos-ai/svc-identity`) | **Date**: 2026-10-29, revised 2026-11-05 for constitution v1.2.0 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/002-svc-identity/spec.md`. Linear IPX-9498. Canon
+**Input**: Feature specification from `specs/auth/002-svc-identity/spec.md`. Linear IPX-9498. Canon
 TRU.IAM.R63, R66, R67, R53. Design record: svc-identity ADR-0001 (discuss decisions D1 to D9).
 
 ## Summary
@@ -106,7 +106,7 @@ No violations. Complexity Tracking is empty.
 ### Documentation (this feature)
 
 ```text
-specs/002-svc-identity/
+specs/auth/002-svc-identity/
 ├── plan.md              # This file
 ├── research.md          # Phase 0: R1 to R8
 ├── data-model.md        # Phase 1

@@ -1,5 +1,5 @@
 // Tests for the SANDBOX-only email Action.
-// Run (from the ipx-specs root): node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'
+// Run (from the ipx-specs root): node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { onExecutePostLogin } = require('./sandbox-restrict-to-ipxos-email.cjs');

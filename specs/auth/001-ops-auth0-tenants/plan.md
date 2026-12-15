@@ -3,7 +3,7 @@
 **Branch**: `001-ops-auth0-tenants` (spec, in `ipx-specs`); delivery branch
 `feat/ipx-9497-auth0-tenants` (in `ipxos-ai/ipx`) | **Date**: 2026-10-26 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `specs/001-ops-auth0-tenants/spec.md`. Linear IPX-9497. Canon
+**Input**: Feature specification from `specs/auth/001-ops-auth0-tenants/spec.md`. Linear IPX-9497. Canon
 TRU.IAM.R63. Design record: ipx-ops ADR-0040, amended in this plan.
 
 ## Summary
@@ -34,7 +34,7 @@ The developer configures the Auth0 tenants **by hand** and does not touch `ipxos
 `ipxos-ai/ipx-cd` for now. This overrides the repository deliverables above and the Workspace,
 Delivery constraints and Delivery order sections below wherever they differ:
 
-- The Action source and its tests live in `specs/001-ops-auth0-tenants/auth0/` (Node's built-in
+- The Action source and its tests live in `specs/auth/001-ops-auth0-tenants/auth0/` (Node's built-in
   test runner, no dependencies). The tenants' deployed copies are diffed against that file.
 - The operator guide is [runbook.md](runbook.md) plus [quickstart.md](quickstart.md).
 - Deferred to a follow-up ticket: the Action and Vitest test in `apps/ipx-ops`, the README section,
@@ -106,7 +106,7 @@ No violations. Complexity Tracking is empty.
 ### Documentation (this feature)
 
 ```text
-specs/001-ops-auth0-tenants/
+specs/auth/001-ops-auth0-tenants/
 ├── plan.md              # This file
 ├── research.md          # Phase 0: R1 to R5, including the domain-Action correction
 ├── data-model.md        # Phase 1: tenant, application, API, connection, Action, secrets
