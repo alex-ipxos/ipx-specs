@@ -1,25 +1,22 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 → 1.2.0 (MINOR: two principles added, stack section materially expanded)
-- Modified principles: none renamed or redefined (I–VII unchanged)
-- Added principles:
-  - VIII. Every Service Runs Locally (NON-NEGOTIABLE)
-  - IX. Code Is Strict, Layered and Tested
+- Version change: 1.2.0 → 1.3.0 (MINOR: new "Specification Layout" section)
+- Modified principles: none (I–IX unchanged)
+- Added sections:
+  - Specification Layout: specs are grouped by domain under `specs/<domain>/NNN-short-name/`,
+    feature numbers stay unique across all domains, and `specs/README.md` is the domain index
 - Modified sections:
-  - "Estate Stack and Service Standards" → "Backend Stack and Coding Standards" (pinned
-    versions, project layout, configuration, persistence, errors, quality gates, container)
-  - Development Workflow: Constitution Check now covers I–IX; quickstart must prove local run
-  - Governance: Principle VIII added to the non-waivable list
+  - Development Workflow: step 3 names the domain folder; the Constitution Check also covers
+    Specification Layout
 - Removed sections: none
-- Sources surveyed: engineering-standards/docs/coding-standards.md; ADR-PLATFORM-004 §D4;
-  svc-party-factory, svc-product-factory, svc-crm-factory and the other Express/Prisma
-  factory services (dependency versions, config, compose, Jest lanes, Dockerfile)
-- Deliberate divergence from the estate: the factory `<SVC>_AUTH_ENABLED=false` local lever is
-  NOT adopted, because it conflicts with Principle IV; local runs verify tokens against a local
-  JWKS stub instead.
-- Templates: not modified (scope of this command). plan-template's Constitution Check reads
-  this file at runtime.
-- Follow-up TODOs: none
+- Migration: `specs/001-ops-auth0-tenants`, `specs/002-svc-identity` and
+  `specs/004-svc-identity-dev-deploy` moved to `specs/auth/`; in-repo path references updated.
+  `specs/003-ops-portal-auth0` moves on its own feature branch.
+- Templates: plan-template.md and tasks-template.md show the `specs/[domain]/` path;
+  `.claude/skills/speckit-specify/SKILL.md` step 3 creates the feature under its domain folder.
+  These files are Spec Kit managed: re-apply the change after a Spec Kit upgrade.
+- Follow-up TODOs: links to old `specs/NNN-*` paths outside this repository (Linear comments,
+  other repositories' docs) are not rewritten; follow them via the domain index.
 -->
 # IPXos Specs Constitution
 
@@ -229,16 +226,37 @@ Vitest, another ORM) MUST be justified in the plan's Complexity Tracking table.
   non-root user under `dumb-init`, has a `HEALTHCHECK` on `/health`, sets `NODE_ENV=production`
   and starts through `start.sh`, which does not migrate.
 
+## Specification Layout
+
+- Every feature lives at `specs/<domain>/<NNN>-<short-name>/`. A domain is a functional area of the
+  estate, named in lowercase kebab-case (e.g. `auth`). Nothing other than `README.md` and domain
+  folders sits directly under `specs/`.
+- `specs/README.md` is the domain index: it lists each domain folder, what it covers, its usual
+  canon domains (e.g. `TRU.IAM`) and its features. A new domain folder is added to the index in
+  the same commit that creates it. A new domain needs no constitution amendment.
+- A feature belongs to exactly one domain: the one that owns its primary canon requirement
+  (Principle I). A feature that spans domains is filed under the domain of its primary
+  requirement and links to the others; it is not copied.
+- Feature numbers are sequential and unique across all domains: the next number is one higher
+  than the highest `NNN` anywhere under `specs/`. Numbers are never reused, so `004` identifies one
+  feature even without its domain. Branch names stay `<NNN>-<short-name>`, without the domain.
+- `.specify/feature.json` holds the full path, domain included (e.g.
+  `specs/auth/004-svc-identity-dev-deploy`).
+- Links between specs are relative. Moving a feature to another domain is a `git mv` of the whole
+  folder, with every in-repository path reference updated in the same commit.
+
 ## Development Workflow
 
 1. Pick the Linear ticket (first: IPX-9497, then IPX-9498).
 2. Run `ipx-discuss` for the ticket (Principle II).
-3. `/speckit-specify` from the discuss output, citing canon identifiers (Principle I).
+3. `/speckit-specify` from the discuss output, citing canon identifiers (Principle I), into
+   `specs/<domain>/<NNN>-<short-name>/` (Specification Layout).
 4. `/speckit-clarify` for remaining gaps; `/speckit-plan`; `/speckit-tasks`; `/speckit-analyze`.
 5. Implement only through `ipx-fix` (Principle III), test-first (Principle IX).
-6. Every plan MUST include a Constitution Check that confirms Principles I–IX and the Backend Stack
-   and Coding Standards before Phase 0 and again after design. A plan for a service MUST name its
-   Compose dependencies, the host port it chose, and its local stubs (Principle VIII).
+6. Every plan MUST include a Constitution Check that confirms Principles I–IX, the Backend Stack
+   and Coding Standards and the Specification Layout before Phase 0 and again after design. A plan
+   for a service MUST name its Compose dependencies, the host port it chose, and its local stubs
+   (Principle VIII).
 7. After every Spec Kit step, post the Linear progress comment and update the ticket (Principle VII).
 8. Work only on branches, in git worktrees under `ipx-specs/repos/<repo>` (gitignored), with the
    spec work itself on an `ipx-specs` feature branch. Nothing is merged to `main` or deployed
@@ -260,4 +278,4 @@ Vitest, another ORM) MUST be justified in the plan's Complexity Tracking table.
   or justified in the plan's Complexity Tracking table; Principles II, III, IV, V and VIII cannot be
   waived by justification.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-11-05
+**Version**: 1.3.0 | **Ratified**: 2026-10-26 | **Last Amended**: 2026-12-15

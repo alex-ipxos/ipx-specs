@@ -1,6 +1,6 @@
 # Contract: "Restrict to ipxos.ai" post-login Action
 
-**Source of truth**: `specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs` (`ipx-specs`),
+**Source of truth**: `specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs` (`ipx-specs`),
 interim from 2026-10-29. It moves to `apps/ipx-ops/auth0/actions/` (`ipxos-ai/ipx`), through `ipx-fix`,
 in the follow-up ticket. The text deployed in each tenant matches this file byte for byte.
 **Decision**: ipx-ops ADR-0040 decision 5. **Requirements**: FR-005, FR-014, FR-015, TRU.IAM.R63.

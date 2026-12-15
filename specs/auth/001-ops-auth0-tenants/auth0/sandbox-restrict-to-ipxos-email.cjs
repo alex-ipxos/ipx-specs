@@ -3,8 +3,10 @@
  *
  * For tenant dev-ipxos-play, which signs in through the google-oauth2 social connection on Auth0
  * developer keys. That connection does not set idp_tenant_domain, so the real Action
- * (restrict-to-ipxos-domain.cjs) would refuse everyone there. Never deploy this to ipxos-dev,
- * ipxos-stg or production: those use the Workspace connection and the real Action (FR-014).
+ * (restrict-to-ipxos-domain.cjs) would refuse everyone there. Never deploy this to staging or
+ * production: those use the Workspace connection and the real Action (FR-014).
+ * Exception: the dev tenant ipx-platform-dev runs it as an interim route from 2026-12-09 until the
+ * platform team adds its Google redirect URI, then swaps to the real Action (tasks.md, T006 notes).
  * Deny-only: it never adds claims or metadata (TRU.IAM.R63).
  */
 exports.onExecutePostLogin = async (event, api) => {

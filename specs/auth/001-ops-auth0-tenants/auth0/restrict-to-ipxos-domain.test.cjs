@@ -1,5 +1,5 @@
 // Contract tests for restrict-to-ipxos-domain.cjs (contracts/restrict-to-ipxos-domain-action.md).
-// Run (from the ipx-specs root): node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'
+// Run (from the ipx-specs root): node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { onExecutePostLogin } = require('./restrict-to-ipxos-domain.cjs');

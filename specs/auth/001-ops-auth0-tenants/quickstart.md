@@ -10,7 +10,7 @@ Setup values are in [data-model.md](data-model.md).
 - Admin access to the tenant in the Auth0 dashboard.
 - One ipxos.ai Google account, and one personal Google account (gmail.com).
 - Read access to Infisical `/web-ipx-ops` and `/svc-identity` for the environment.
-- This `ipx-specs` checkout, for the Action source (`specs/001-ops-auth0-tenants/auth0/`).
+- This `ipx-specs` checkout, for the Action source (`specs/auth/001-ops-auth0-tenants/auth0/`).
 - `curl` and `jq`.
 
 ## 1. Tenant (failure modes 12 and 3)
@@ -43,9 +43,9 @@ curl -s "https://$T.au.auth0.com/.well-known/openid-configuration" | jq -r .issu
 
 - [ ] Actions > Flows > Login runs exactly one Action, **Restrict to ipxos.ai**, and it is deployed.
 - [ ] Copy the deployed code into `/tmp/deployed.cjs`, then run
-  `diff /tmp/deployed.cjs specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`. It prints
+  `diff /tmp/deployed.cjs specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs`. It prints
   nothing.
-- [ ] From the `ipx-specs` root, run `node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'`. All cases in
+- [ ] From the `ipx-specs` root, run `node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'`. All cases in
   [the Action contract](contracts/restrict-to-ipxos-domain-action.md) pass.
 
 ## 4. API

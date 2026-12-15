@@ -61,6 +61,12 @@ The domain field does not refuse other Google accounts on its own. The Action (s
 ### 4. ipx-ops application
 
 - Applications > Create: Regular Web Application, name `ipx-ops`.
+- Delete the "svc-identity (Test Application)" that Auth0 creates with the API (step 3): nothing but
+  ipx-ops, on a person's sign-in, may get `svc-identity` tokens.
+- Applications > APIs > svc-identity > Application Access: authorise ipx-ops for **User-delegated
+  Access** with no permissions; **Client Access** and **Anonymous Access** stay off for every
+  application. Without this, newer tenants refuse the authorize request with "Client … is not
+  authorized to access resource server svc-identity" (found on ipx-platform-dev, 2026-12-09).
 - Callbacks, logout URLs and web origins exactly as in [data-model.md](data-model.md), nothing extra:
   - dev callbacks `https://ops.ipxos.dev/api/auth/callback/auth0`,
     `https://ipx-ops.localhost/api/auth/callback/auth0`;
@@ -77,7 +83,7 @@ The domain field does not refuse other Google accounts on its own. The Action (s
 3. Deploy.
 4. Actions > Flows > Login: drag it in as the **only** Action, then Apply.
 
-Change the source here first (with `node --test 'specs/001-ops-auth0-tenants/auth0/*.test.cjs'` passing), then
+Change the source here first (with `node --test 'specs/auth/001-ops-auth0-tenants/auth0/*.test.cjs'` passing), then
 re-paste into every tenant.
 
 ### 6. Deployed-code check
@@ -85,7 +91,7 @@ re-paste into every tenant.
 Copy the deployed code from the Auth0 editor into a file, then from the `ipx-specs` root:
 
 ```bash
-diff /tmp/deployed.cjs specs/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs
+diff /tmp/deployed.cjs specs/auth/001-ops-auth0-tenants/auth0/restrict-to-ipxos-domain.cjs
 ```
 
 It must print nothing.
