@@ -170,7 +170,7 @@ ipxos-ai/ipx-cd/
 └── dev-ipxosai-services/values-dev.yaml  # NEW second deployment (web-ipx-ops-auth0):
                                           #   own host, own env block, own secret ref;
                                           #   no line of the existing web-ipx-ops block changes
-                                          #   (ADR-0052; corrected 2026-11-20)
+                                          #   (ADR-0058, was 0052; corrected 2026-11-20)
 ```
 
 **Structure Decision**: this feature adds no new project. It changes the sign-in path of one
