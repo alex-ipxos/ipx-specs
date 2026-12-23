@@ -2,7 +2,7 @@
 
 **Feature**: [spec.md](./spec.md) · **Quickstart**: [quickstart.md](./quickstart.md) ·
 **Auth0 setup**: [auth0-application-setup.md](./auth0-application-setup.md) · **Decisions**: ipx-ops
-ADR-0052
+ADR-0058 (numbered 0052 until the 2026-12-23 rebase, when `main` took 0052)
 
 This runbook is the deployment-and-verification checklist of FR-020 (tasks T046 and T064). An
 administrator who did not perform the deployment can run it. It holds:
@@ -18,7 +18,7 @@ administrator who did not perform the deployment can run it. It holds:
 **Rules that hold throughout**
 
 - The current portal, `web-ipx-ops`, is never changed, restarted or redeployed. No step here edits a line of its release.
-- The feature branch `feat/ipx-9500-ops-portal-auth0` is **never merged to `main`** while both portals run (FR-028, ADR-0052 decision 10). The parallel image is built from the branch.
+- The feature branch `feat/ipx-9500-ops-portal-auth0` is **never merged to `main`** while both portals run (FR-028, ADR-0058 decision 10). The parallel image is built from the branch.
 - `[HUMAN]` steps are carried out and signed off by a person. An agent never runs or ticks them.
 - Never paste a client secret, `AUTH_SECRET`, token or authorisation code into a comment, a PR, a log excerpt or this file.
 

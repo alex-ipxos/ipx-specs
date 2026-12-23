@@ -214,3 +214,28 @@ Findings, none blocking: (1) identity.resolve logs "unavailable" for both down a
    Google's). Proposed: change that expected result before §3. Not changed yet.
 5. Restart: read this block, `dig +short ops-auth0.ipxos.dev`, and search IPX-9500 comments for
    `T067` (Linear key in `~/.config/linear/api-key`).
+
+## Update 2026-12-23: rebased onto `main` and redeployed
+
+- **Rebase**: ipx#4687 rebased onto `main` (546 commits behind) and force-pushed: head **`e62c2514d`**
+  (43 commits plus two new ones). Conflicts in `config.ts` (main dropped casts, the branch adds a
+  `provider` argument: kept both), `CONTEXT.md` and `lessons-learned.md` (main's tables with the
+  branch's rows re-added). `879afc5f5` fixes main's new lint rules and oxfmt; `e62c2514d` renumbers
+  the ADR **0052 → 0058**, because `main` took 0052 (`0052-intake-trace-cohort-grant`, IPX-11828).
+  Old head kept as local branch `backup/ipx-9500-pre-rebase-13eb8e5`.
+- **Checks**: locally lint, typecheck, oxfmt pass; unit 27327 passed, 0 failed (TZ=UTC). CI green
+  on `e62c2514d` (E2E run 51369353031: 387 passed, 0 failed, 1 flaky outside `auth0-portal`).
+- **T065 waived by the developer for the rebase** (2026-12-23). T065's PASS is on `13eb8e5`; the
+  deployed SHA has no T065 of its own. **The developer's "just deploy" stands as T067 for this
+  redeploy.** Governance was **not** re-run: the round 9 signature (`13eb8e5`) is stale.
+- **T063**: run 51376637135 built `web-ipx-ops:0.24.1-e62c251` (digest `sha256:ea47a5b8…f18367`);
+  `Dispatch Dev Image Update` skipped.
+- **T044 tag bump**: ipx-cd#3266 (one line, `web-ipx-ops-auth0` tag only) merged 16:31:21Z
+  (`6673722e`). Before the merge `web-ipx-ops` was at `0.24.1-577c136`.
+- **Not yet confirmed**: the Argo sync and the new pod (no dev-cluster access; the host is behind
+  Cloudflare Access). The developer checks in Argo / the browser.
+- **Known gap**: the auth0 release has no `VAULT_BASE_URL` (on `web-ipx-ops` since ipx-cd#3198), and
+  `/web-ipx-ops-auth0` may lack shared keys added since 2026-12-12 (for example `VAULT_JWT_SECRET`).
+  They are read on use, not at start-up: the claim document Vault read is unavailable on this portal
+  until they are added.
+- Spec ADR references now say ADR-0058. ipx-cd#2325 (LLD amendment, open) still cites ADR-0052.
